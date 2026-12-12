@@ -187,6 +187,8 @@ async function initMap(){
     svg.transition().duration(matchMedia('(prefers-reduced-motion: reduce)').matches?0:2200).call(M.zoom.transform,d3.zoomIdentity.translate(cx,cy).scale(18).translate(-x,-y));openSide(id)};
   dots.on('click',(e,id)=>{e.stopPropagation();if(side.dataset.l===id&&!side.hidden)gallery(id);else land(id)}).on('keydown',(e,id)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();land(id)}});
   M.home=()=>{dots.classed('on',false);side.hidden=true;svg.transition().duration(1400).call(M.zoom.transform,d3.zoomIdentity)};
+  M.near=()=>{const id=side.dataset.l;dots.classed('on',false);side.hidden=true;if(!id||!L[id]){M.home();return}const[x,y]=M.proj(L[id].c),k=Math.min(T.k,6);
+    svg.transition().duration(matchMedia('(prefers-reduced-motion: reduce)').matches?0:1400).call(M.zoom.transform,d3.zoomIdentity.translate(W()/2,H()/2).scale(k).translate(-x,-y))};
 }
 function openSide(id){const h=here(id),l=L[id];
   const ys=[...new Set([...h.w,...h.p].map(o=>o.x.y.split('.')[0]).concat(h.q.map(x=>x.y.split('.')[0])).filter(Boolean))].sort().join(', ');
@@ -196,7 +198,7 @@ function openSide(id){const h=here(id),l=L[id];
    +(h.p.length?`<p class="g" style="margin:0 0 8px">看见的</p><div class="th">${h.p.map((o,k)=>{const sb=o.x.s||'',prev=k?(h.p[k-1].x.s||''):'';return (sb&&sb!==prev?`<p class="sub">${sb}</p>`:'')+`<button data-p="${o.i}"><img src="${o.x.src}" alt="${o.x.t}" loading="lazy"><span>${o.x.t}</span></button>`}).join('')}</div>`:'');
   side.hidden=false;side.scrollTop=0;side.dataset.l=id}
 $('sideB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){gallery(side.dataset.l);return}if(b.dataset.w)text(words[+b.dataset.w]);else{shown=here(side.dataset.l).p.map(o=>o.i);photo(shown.indexOf(+b.dataset.p))}});
-$('sx').addEventListener('click',()=>M&&M.home());
+$('sx').addEventListener('click',()=>M&&M.near());
 $('back').addEventListener('click',()=>M&&M.home());
 function gallery(id){const h=here(id),l=L[id];galId=id;fromGal=false;
   let lastS=null;
