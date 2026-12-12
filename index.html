@@ -338,8 +338,8 @@ const S={
   await pose('ground',1000);await wait(1700);await pose('stand',800);if(Math.random()<.12)pop('heart',me.hx+5,me.hy-7);fs.forEach(e=>gone(e,7000))},
  async bridge(){const bx=me.x,g=prop('path',{d:`M${bx-34} ${G}Q${bx} ${G-16} ${bx+34} ${G}M${bx-38} ${G-10}H${bx+38}M${bx-12} ${G-1.5}q2 -1.6 4 0t4 0M${bx+3} ${G-1}q2 -1.6 4 0t4 0`},'gr');
   await pose('bridge',1600);await wait(2500);if(Math.random()<.12)pop(pick(['~','heart']),me.hx+5,me.hy-7);await wait(3500);await pose('stand',1200);gone(g)},
- async talk(){if(me.x>W-110)return S.think();const you=newFig(-1,me.x+R(30,38),R(.9,1.08));you.sp=9;walk(you,true);
-  while(you.x>me.x+17)await wait(100);walk(you,false);await wait(800);
+ async talk(){if(me.x>W-110)return S.think();const you=newFig(-1,me.x+R(44,52),R(.9,1.08));you.sp=9;walk(you,true);
+  while(you.x>me.x+26)await wait(100);walk(you,false);await wait(800);
   const words=[['hi','hej'],['你好','你好呀'],['ciao','ciao'],['这附近有好吃的吗','有！'],['今天天气真好','嗯'],['hola','hola'],['请问地铁站怎么走','前面左转']];
   const w=pick(words);for(let i=0;i<3;i++){bubble(i%2?you:me);await wait(1700)}
   if(Math.random()<.12)pop('heart',me.hx+3,me.hy-8);walk(you,true);drop(you,3500);await wait(600)},
