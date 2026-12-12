@@ -39,6 +39,14 @@ header nav{display:flex;gap:22px;flex-wrap:wrap}
 #walk path.far{stroke:#b4b4b4}
 #walk .fly{animation:fly 7s linear forwards}
 #walk .drift{animation:drift 9s linear forwards}
+#walk .sway{animation:sway 5s ease-in-out infinite alternate}
+#walk .rain{animation:rain .7s linear infinite}
+#walk .snow{animation:snow 4s linear infinite}
+#walk .steam{animation:steam 2.4s ease-in-out infinite}
+@keyframes sway{to{transform:translateX(10px)}}
+@keyframes rain{from{transform:translateY(-6px)}to{transform:translateY(8px)}}
+@keyframes snow{0%{transform:translate(0,-4px)}50%{transform:translate(3px,6px)}100%{transform:translate(0,16px);opacity:.3}}
+@keyframes steam{0%,100%{opacity:.2;transform:translateY(0)}50%{opacity:1;transform:translateY(-1.5px)}}
 @keyframes fp{from{opacity:.55}to{opacity:0}}
 @keyframes pp{0%{opacity:0;transform:translateY(1px)}15%{opacity:1}60%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
 @keyframes fly{to{transform:translateX(70px)}}
@@ -130,7 +138,7 @@ body.m main,body.m footer{display:none}
 
 <main class="pad" id="top">
   <p class="intro">生活的漫游者。<br><span class="g">我去过的，我见过的，我与之交谈过的。</span></p>
-  <svg id="walk" aria-hidden="true"><g id="pr"></g><g id="fps"></g><g id="me"><path/><path class="far"/><circle r="3"/></g><g id="pp"></g></svg>
+  <svg id="walk" aria-hidden="true"><g id="pr"></g><g id="fps"></g><g id="me"><path/><path class="far"/><circle r="3"/></g><g id="fr"></g><g id="pp"></g></svg>
 
   <section id="words"><p class="lab">写下的</p><ul class="idx" id="wordsIdx"></ul><div id="linesWrap"><p class="lab" style="margin-top:64px">一两句</p><ul class="lines" id="lines"></ul></div></section>
 
@@ -263,7 +271,7 @@ document.addEventListener('keydown',e=>{if(!ov.classList.contains('on'))return;i
 
 /* 小人：慢慢走，走走停停 */
 (()=>{const sv=document.getElementById('walk');if(!sv)return;
-const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id),PR=$('pr'),FP=$('fps'),PP=$('pp');
+const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id),PR=$('pr'),FP=$('fps'),PP=$('pp'),FR=$('fr');
 const G=76,T=11,U=6,L=5.5,LT=7,LS=7,V=(a,l)=>[l*Math.sin(a),l*Math.cos(a)],R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],wait=ms=>new Promise(r=>setTimeout(r,ms));
 const mk=(tag,at,par)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);(par||PR).appendChild(e);return e};
 const ik=(S,P,s)=>{let dx=P[0]-S[0],dy=P[1]-S[1],d=Math.min(Math.hypot(dx,dy),U+L-.01),b=Math.atan2(dx,dy),c=Math.acos(Math.max(-1,Math.min(1,(U*U+d*d-L*L)/(2*U*d)))),u=b+s*c,e=[S[0]+U*Math.sin(u),S[1]+U*Math.cos(u)];return[u,Math.atan2(P[0]-e[0],P[1]-e[1])]};
@@ -293,13 +301,13 @@ const rn=p=>{const s=Math.sin(p),c=Math.cos(p);return[0,.22,.1,-.7*s,-.7*s+1.5,.
 const walk=(f,on,run)=>{f.walking=on;f.run=!!run;go(f,on?(run?()=>rn(f.ph):()=>wk(f.ph)):()=>P.stand,on?(run?500:900):700)};
 const pose=(k,d=1100,f=me)=>{go(f,()=>P[k],d);return wait(d)};
 function render(f){const[si,t,h,a1,b1,a2,b2,c1,d1,c2,d2,ly]=f.q,d=f.dir;
- const k1=V(c1,LT),f1=V(d1,LS),k2=V(c2,LT),f2=V(d2,LS),dp=Math.max(k1[1]+f1[1],k2[1]+f2[1]),K=f.k,hy=-dp+(dp-10)*si-ly;
+ const k1=V(c1,LT),f1=V(d1,LS),k2=V(c2,LT),f2=V(d2,LS),dp=Math.max(k1[1]+f1[1],k2[1]+f2[1]),K=f.k,hy=f.fixY!=null?-f.fixY:-dp+(dp-10)*si-ly;
  const A=(p,v)=>[p[0]+v[0],p[1]+v[1]],F=p=>(f.x+d*K*p[0]).toFixed(1)+' '+(G+K*(hy+p[1])).toFixed(1),o=[0,0];
  const n=[T*Math.sin(t),-T*Math.cos(t)],s=sh(t),hc=hd(t,h),K1=k1,K2=k2,E1=A(s,V(a1,U)),E2=A(s,V(a2,U));
  f.B.setAttribute('d',`M${F(o)}L${F(n)}M${F(o)}L${F(K1)}L${F(A(K1,f1))}M${F(s)}L${F(E1)}L${F(A(E1,V(b1,L)))}`);f.B2.setAttribute('d',`M${F(o)}L${F(K2)}L${F(A(K2,f2))}M${F(s)}L${F(E2)}L${F(A(E2,V(b2,L)))}`);
  f.hx=f.x+d*K*hc[0];f.hy=G+K*(hy+hc[1]);f.H.setAttribute('cx',f.hx.toFixed(1));f.H.setAttribute('cy',f.hy.toFixed(1));const hn=A(E1,V(b1,L));f.hand=[f.x+d*K*hn[0],G+K*(hy+hn[1])]}
 // 道具
-const prop=(tag,at,cls)=>{const e=mk(tag,at);e.setAttribute('class','pr '+(cls||''));e.style.opacity=0;requestAnimationFrame(()=>requestAnimationFrame(()=>e.style.opacity=1));return e};
+const prop=(tag,at,cls,front)=>{const e=mk(tag,at,front?FR:null);e.setAttribute('class','pr '+(cls||''));e.style.opacity=0;requestAnimationFrame(()=>requestAnimationFrame(()=>e.style.opacity=1));return e};
 const gone=(e,ms=0)=>setTimeout(()=>{e.style.opacity=0;setTimeout(()=>e.remove(),1200)},ms);
 const HEART='M0 5.6C-.8 4.9-4 3-4 .6A2.1 2.1 0 0 1 0-.6A2.1 2.1 0 0 1 4 .6C4 3 .8 4.9 0 5.6Z';
 function pop(what,x,y,big){const g=mk('g',{transform:`translate(${x.toFixed(1)} ${y.toFixed(1)})`},PP),i=mk('g',{class:'pp'},g);
@@ -313,6 +321,10 @@ function bubble(f,txt){const g=mk('g',{class:'pr'},PP),t=mk('text',{'font-size':
 // 足迹
 let lastStep=0;function step(){const s=Math.floor(me.ph/Math.PI);if(s!==lastStep){lastStep=s;const y=G+1.2+(s&1)*1.6,x=me.x+3;const e=mk('path',{d:`M${(x-1.2).toFixed(1)} ${y}h2.4`,class:'fp'},FP);setTimeout(()=>e.remove(),10500)}}
 // 场景
+const ikL=(P2,s)=>{const a=LT,b=LS;let dx=P2[0],dy=P2[1],d=Math.min(Math.hypot(dx,dy),a+b-.01),bs=Math.atan2(dx,dy),c=Math.acos(Math.max(-1,Math.min(1,(a*a+d*d-b*b)/(2*a*d)))),u=bs+s*c,e=[a*Math.sin(u),a*Math.cos(u)];return[u,Math.atan2(dx-e[0],dy-e[1])]};
+function ride(dist,ms,onF){const x0=me.x;return new Promise(r=>{const t0=performance.now();const f=now=>{const k=Math.min(1,(now-t0)/ms),e=ez(k);me.x=x0+dist*e;onF&&onF(me.x-x0,now,k);k<1?requestAnimationFrame(f):r()};requestAnimationFrame(f)})}
+const mv=(g,dx)=>g.setAttribute('transform',`translate(${dx.toFixed(1)} 0)`);
+const waves=(x0,x1,y,front)=>{let d='';for(let x=x0;x<x1;x+=11)d+=`M${x.toFixed(1)} ${(y+(Math.round(x/11)%2?1.2:0)).toFixed(1)}q2-1.6 4 0t4 0`;return prop('path',{d},'gr',front)};
 const S={
  async tree(){const tx=me.x+26,g=prop('path',{d:`M${tx} ${G}V${G-19}M${tx} ${G-12}l4.5 -4.5M${tx} ${G-15}l-3.5 -3.5M${tx-10} ${G-28}a10 9.5 0 1 1 20 0a10 9.5 0 1 1 -20 0`});await pose('up',1200);await wait(1800);if(Math.random()<.6)pop('heart',me.hx+5,me.hy-7);await wait(2000);gone(g,9000)},
  async sky(){const v=Math.random()<.5;let g;if(v){g=prop('g',{});const i=mk('g',{class:'fly'},g);for(const[dx,dy]of[[0,0],[9,4],[-7,6]])mk('path',{d:`M${me.x-20+dx} ${G-58+dy}q2 -2 3.5 0q1.5 -2 3.5 0`},i)}
@@ -364,18 +376,58 @@ const S={
   await pose('rest',1500);const n=2+(Math.random()*3|0);for(let i=0;i<n;i++){await wait(R(2500,4500));await pose(pick(['restUp','restSide','rest']),1400);if(Math.random()<.3)pop(pick(['heart','~','…']),me.hx+5,me.hy-7)}
   await wait(R(1500,3000));await pose('stand',1400)},
  async rest2(){return S.rest()},
+ async aurora(){const x=me.x,g=prop('g',{},'gr');const a=mk('g',{class:'sway'},g);for(let i=0;i<3;i++)mk('path',{d:`M${x-70} ${G-62+i*5}q20 -8 40 0t40 0t40 0t40 0`,opacity:.55-i*.15},a);
+  for(const[dx,dy]of[[-50,-74],[-20,-78],[30,-73],[60,-77],[5,-70]])mk('circle',{cx:x+dx,cy:G+dy,r:.5,class:'hf'},g);
+  await pose('sky',1300);await wait(3800);if(Math.random()<.5)pop('heart',me.hx+5,me.hy-7);await wait(1200);await pose('stand',1000);gone(g)},
+ async horse(){if(me.x>W-150)return S.grass();const x0=me.x,hg=prop('path',{});let ph=0;
+  const draw=dx=>{const x=x0+dx,lg=(o,p)=>{const s=Math.sin(ph+p)*2.2;return`M${x+o} ${G-14}L${(x+o+s).toFixed(1)} ${G}`};hg.setAttribute('d',`M${x-9} ${G-14}Q${x} ${G-16.5} ${x+8} ${G-14.5}L${x+11} ${G-21}L${x+15.5} ${G-18.5}M${x+11} ${G-21}l-1-1.6M${x-9} ${G-14}q-2.5 1-3 6`+lg(-7,0)+lg(-5,Math.PI)+lg(5,Math.PI)+lg(7,0))};
+  draw(0);await wait(900);me.fixY=17;P.ride=[0,.05,.1,...ik(sh(.05),[7,-3],-1),...ik(sh(.05),[6.5,-2.4],-1),.5,-.15,.42,-.2,0];await pose('ride',900);
+  await ride(90,6500,dx=>{ph=dx*.35;draw(dx)});if(Math.random()<.6)pop('heart',me.hx+5,me.hy-7);await wait(600);me.fixY=null;await pose('stand',700);gone(hg,300);await wait(600)},
+ async bike(){if(me.x>W-180)return S.coffee();const x0=me.x,g=prop('path',{}),cr=prop('path',{},'',true);let th=0;
+  const draw=dx=>{const x=x0+dx,cx=x+1.5,cy=G-5,r=2.6;g.setAttribute('d',`M${x-14} ${G-5}a5 5 0 1 0 10 0a5 5 0 1 0 -10 0M${x+5} ${G-5}a5 5 0 1 0 10 0a5 5 0 1 0 -10 0M${x-9} ${G-5}L${cx} ${cy}L${x} ${G-12}L${x-9} ${G-5}M${x} ${G-12}L${x+7.5} ${G-12}L${x+10} ${G-5}M${cx} ${cy}L${x+7.5} ${G-12}M${x+7.5} ${G-12}l-.5-3.5h2M${x-1.5} ${G-12.6}h3`);
+   cr.setAttribute('d',`M${(cx+r*Math.cos(th)).toFixed(1)} ${(cy+r*Math.sin(th)).toFixed(1)}L${(cx-r*Math.cos(th)).toFixed(1)} ${(cy-r*Math.sin(th)).toFixed(1)}`)};
+  draw(0);await wait(900);me.fixY=13.2;
+  const legs=()=>{const a=ikL([1.5+2.6*Math.cos(th),8.2+2.6*Math.sin(th)],1),b=ikL([1.5-2.6*Math.cos(th),8.2-2.6*Math.sin(th)],1);return[0,.32,.05,...ik(sh(.32),[7.3,-2.6],-1),...ik(sh(.32),[7,-2.2],-1),...a,...b,0]};
+  go(me,legs,900);await wait(900);await ride(130,6500,dx=>{th=dx*.32;draw(dx)});if(Math.random()<.5)pop('heart',me.hx+5,me.hy-7);await wait(500);me.fixY=null;await pose('stand',800);gone(g,200);gone(cr,200);await wait(500)},
+ async kayak(){if(me.x>W-170)return S.rain();const x0=me.x,wv=waves(x0-40,x0+170,G-1.5),hull=prop('path',{d:`M${x0-17} ${G-4}Q${x0} ${G+1.5} ${x0+17} ${G-4}Q${x0} ${G-6.5} ${x0-17} ${G-4}Z`,style:'fill:#fff'},'',true),pd=prop('path',{},'',true);
+  me.fixY=3;let th=0;const kp=()=>{const c=Math.sin(th);return[0,.12,.1,...ik(sh(.12),[7,-7-3*c],-1),...ik(sh(.12),[1,-5+3*c],-1),1.5,1.6,1.45,1.62,0]};
+  const dp=dx=>{const x=me.x+4,y=G-9,c=Math.sin(th);pd.setAttribute('d',`M${(x+8).toFixed(1)} ${(y-5*c).toFixed(1)}L${(x-8).toFixed(1)} ${(y+5*c).toFixed(1)}M${(x+8).toFixed(1)} ${(y-5*c).toFixed(1)}l1.5 ${(-1.8*c).toFixed(1)}M${(x-8).toFixed(1)} ${(y+5*c).toFixed(1)}l-1.5 ${(1.8*c).toFixed(1)}`);mv(hull,dx)};
+  go(me,kp,800);dp(0);await wait(1000);await ride(110,7000,(dx,now)=>{th=now/420;dp(dx)});await wait(400);me.fixY=null;await pose('stand',800);gone(hull,100);gone(pd);gone(wv,300);await wait(500)},
+ async ferry(){if(me.x>W-200)return S.sea();const x0=me.x,wv=waves(x0-60,x0+220,G-1),cab=prop('path',{d:`M${x0-22} ${G-8}V${G-19}H${x0-4}V${G-8}M${x0-19} ${G-16}h4v3h-4zM${x0-12} ${G-16}h4v3h-4zM${x0-13} ${G-19}v-4h3v4`}),hull=prop('path',{d:`M${x0-30} ${G-8}H${x0+30}L${x0+24} ${G-1}H${x0-24}ZM${x0+2} ${G-13}H${x0+28}M${x0+10} ${G-13}V${G-8}M${x0+20} ${G-13}V${G-8}`,style:'fill:#fff'},'',true);
+  await wait(800);me.fixY=22;await pose('look',900);await ride(150,6000,dx=>{mv(cab,dx);mv(hull,dx)});await wait(500);if(Math.random()<.5)pop('heart',me.hx+5,me.hy-7);await pose('stand',600);me.fixY=null;gone(cab);gone(hull);gone(wv,300);await wait(600)},
+ async rain(){const x=me.x,rn=prop('g',{},'gr');const i=mk('g',{class:'rain'},rn);for(let k=0;k<16;k++){const rx=x-36+R(0,72),ry=G-70+R(0,30);mk('path',{d:`M${rx.toFixed(1)} ${ry.toFixed(1)}l-1.2 4`},i)}
+  P.umb=[0,0,.05,...ik(sh(0),[3,-6],-1),-.08,.12,.04,.04,-.04,-.04,0];await pose('umb',900);const [hx,hy]=me.hand,u=prop('path',{d:`M${hx} ${hy}V${hy-15}M${hx-10} ${hy-14}Q${hx} ${hy-23} ${hx+10} ${hy-14}Q${hx+5} ${hy-16} ${hx} ${hy-14}Q${hx-5} ${hy-16} ${hx-10} ${hy-14}M${hx} ${hy}q0 1.5 -1.4 1.2`});
+  await wait(4500);gone(u);gone(rn);await pose('stand',800)},
+ async snow(){const x=me.x,sn=prop('g',{},'gr');const i=mk('g',{class:'snow'},sn);for(let k=0;k<18;k++)mk('circle',{cx:(x-40+R(0,80)).toFixed(1),cy:(G-75+R(0,40)).toFixed(1),r:.7},i);
+  await pose('sky',1200);await wait(1800);P.catch_=[0,0,-.3,2.1,2.6,2.0,2.5,.04,.04,-.04,-.04,0];await pose('catch_',1100);await wait(2000);if(Math.random()<.6)pop('heart',me.hx+5,me.hy-7);await pose('stand',900);gone(sn,1500)},
+ async football(){const bx=me.x+7,b=prop('g',{transform:`translate(${bx} ${G-2.5})`}),bi=mk('g',{},b);mk('circle',{r:2.5},bi);mk('path',{d:'M-1-1l2 0l.6 1.6l-1.6 1l-1.6-1z'},bi);
+  await wait(900);P.kick=[0,-.08,.05,-.5,-.2,.5,.8,.95,.7,-.2,-.25,0];await pose('kick',350);let d=0;
+  await new Promise(r=>{const t0=performance.now();const f=now=>{const k=Math.min(1,(now-t0)/2600),e=1-Math.pow(1-k,3);d=80*e;b.setAttribute('transform',`translate(${(bx+d).toFixed(1)} ${G-2.5})`);bi.setAttribute('transform',`rotate(${(d*23).toFixed(0)})`);k<1?requestAnimationFrame(f):r()};requestAnimationFrame(f)});
+  await pose('stand',600);if(Math.random()<.6)pop('heart',me.hx+5,me.hy-7);gone(b,4000)},
+ async grass(){const x=me.x,g=prop('path',{d:`M${x+44} ${G}V${G-7}H${x+64}V${G}M${x+42} ${G-7}Q${x+54} ${G-17} ${x+66} ${G-7}M${x+51} ${G}v-5h4v5M${x+54} ${G-13.4}v-2`+[-26,-14,16,28,78,92].map(o=>`M${x+o} ${G}l-1-2.6M${x+o} ${G}l.4-3.2M${x+o} ${G}l1.4-2.4`).join('')},'gr');await S.rest();gone(g)},
+ async pottery(){await pose('sitg',1300);const [hx]=me.hand,g=prop('g',{},'',true);mk('path',{d:`M${hx-4} ${G-1}h8`},g);mk('path',{d:`M${hx-1.6} ${G-1.2}q-2.2-2.5 -.4-5.2q.3-.6 0-1.2h4q-.3 .6 0 1.2q1.8 2.7 -.4 5.2z`,style:'fill:#fff'},g);
+  mk('path',{d:`M${hx-6} ${G-4}q-1 1.5 0 3M${hx+6} ${G-4}q1 1.5 0 3`,class:'gr'},g);await wait(4200);if(Math.random()<.6)pop('heart',me.hx+5,me.hy-7);await wait(1200);gone(g);await pose('stand',1300)},
+ async coffee(){P.cup=[0,.25,.4,...ik(sh(.25),[6,-6],-1),...ik(sh(.25),[6.4,-2.4],-1),1.45,1.6,1.4,1.62,0];await pose('cup',1500);const[hx,hy]=me.hand,g=prop('g',{},'',true);
+  mk('path',{d:`M${hx-1} ${hy-1}h3.4v2.6a1.7 1.7 0 0 1 -3.4 0zM${hx+2.4} ${hy}a.9 .9 0 0 1 0 1.8`,style:'fill:#fff'},g);const st=mk('g',{class:'steam'},g);mk('path',{d:`M${hx+.2} ${hy-2.5}q-.8-1.2 0-2.4t0-2.4M${hx+1.6} ${hy-2.5}q-.8-1.2 0-2.4`,class:'gr'},st);
+  await wait(5500);if(Math.random()<.5)pop(pick(['heart','~']),me.hx+5,me.hy-7);await wait(1500);gone(g);await pose('stand',1400)},
+ async sea(){const x=me.x,g=prop('g',{},'gr');mk('path',{d:`M${x+18} ${G-6}H${x+140}`},g);const wv=waves(x+20,x+140,G-2.5);mk('path',{d:`M${x+90} ${G-6}l3-6v6M${x+93} ${G-6}l-1.6-4`},g);
+  await pose('look',1100);await wait(4000);await pose('stand',900);gone(g);gone(wv)},
+ async stars(){await pose('sitg',1200);await pose('lie',1400);const x=me.x,g=prop('g',{});mk('path',{d:`M${x+30} ${G-70}a5 5 0 1 0 4 8a4 4 0 0 1 -4-8z`},g);
+  for(const[dx,dy]of[[-30,-60],[-8,-72],[14,-58],[46,-64],[60,-52],[-46,-48]]){await wait(450);mk('circle',{cx:x+dx,cy:G+dy,r:.6,class:'hf'},g)}
+  await wait(2500);if(Math.random()<.6)pop('heart',me.hx+3,me.hy-6);await wait(1000);gone(g);await pose('sitg',1300);await pose('stand',1100)},
  async torii(){const gx=me.x+30,g=prop('path',{d:`M${gx-8} ${G}V${G-21}M${gx+8} ${G}V${G-21}M${gx-14} ${G-24}Q${gx} ${G-21} ${gx+14} ${G-24}M${gx-11} ${G-18}H${gx+11}M${gx} ${G-21.5}v3.5`});
   await pose('look',1100);await wait(2600);await pose('stand',800);gone(g,9000)}
 };
-let bag=[];const next=()=>{if(!bag.length){bag=Object.keys(S);for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}return bag.shift()};
+let bag=[],sinceAir=99;const next=()=>{if(!bag.length){bag=Object.keys(S).filter(k=>k!=='rest2'||Math.random()<.7);for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}
+ let k=bag.shift();if(k==='family'&&sinceAir<6){if(bag.length){bag.push(k);k=bag.shift()}else k='rest'}sinceAir=k==='airport'?0:sinceAir+1;return k};
 async function life(){await wait(1500);for(;;){walk(me,true);const d=R(4500,8500);if(Math.random()<.35){await wait(d*R(.3,.6));mood();await wait(d*.4)}else await wait(d);
-  if(me.x<40||me.x>W-90)continue;walk(me,false);[...PR.children].forEach(e=>{e.style.opacity=0;setTimeout(()=>e.remove(),1000)});await wait(900);try{await S[next()]()}catch(e){}me.g.style.opacity=1;me.dir=1}}
+  if(me.x<40||me.x>W-90)continue;walk(me,false);[...PR.children,...FR.children].forEach(e=>{e.style.opacity=0;setTimeout(()=>e.remove(),1000)});await wait(900);try{await S[next()]()}catch(e){}me.g.style.opacity=1;me.dir=1}}
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){render(me);return}
 let last=0;function loop(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;W=sv.clientWidth||W;
  for(const f of figs.slice()){f.wa+=((f.walking?1:0)-f.wa)*Math.min(1,dt*2.2);const v=(f.run?20:f.sp)*f.wa;f.x+=f.dir*v*dt;f.ph+=v*dt*(f.run?.42:.6);
   const e=ez(Math.min(1,(now-f.t0)/f.dur));f.q=lerp(f.from,f.tgt(),e);render(f)}
  if(me.walking&&me.wa>.5)step();
- if(me.x>W+20){me.x=-20;PR.replaceChildren();FP.replaceChildren();figs.splice(1).forEach(f=>f.g.remove())}
+ if(me.x>W+20){me.x=-20;PR.replaceChildren();FR.replaceChildren();FP.replaceChildren();me.fixY=null;figs.splice(1).forEach(f=>f.g.remove())}
  requestAnimationFrame(loop)}
 const hi=['hi','你好呀，我是Ran','嗨～','今天想去哪儿？','♡','hej','一起走走吗'];let hk=0,hl=0;
 const near=e=>{const r=sv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;return Math.abs(x-me.x)<16&&y>me.hy-8&&y<G+4};
