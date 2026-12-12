@@ -433,8 +433,11 @@ const S={
  async coffee(){P.cup=[0,.25,.4,...ik(sh(.25),[6,-6],-1),...ik(sh(.25),[6.4,-2.4],-1),1.45,1.6,1.4,1.62,0];await pose('cup',1500);const[hx,hy]=me.hand,g=prop('g',{},'',true);
   mk('path',{d:`M${hx-1} ${hy-1}h3.4v2.6a1.7 1.7 0 0 1 -3.4 0zM${hx+2.4} ${hy}a.9 .9 0 0 1 0 1.8`,style:'fill:#fff'},g);const st=mk('g',{class:'steam'},g);mk('path',{d:`M${hx+.2} ${hy-2.5}q-.8-1.2 0-2.4t0-2.4M${hx+1.6} ${hy-2.5}q-.8-1.2 0-2.4`,class:'gr'},st);
   await wait(5500);if(Math.random()<.12)pop(pick(['heart','~']),me.hx+5,me.hy-7);await wait(1500);gone(g);await pose('stand',1400)},
- async sea(){const x=me.x,g=prop('g',{},'gr');mk('path',{d:`M${x+18} ${G-6}H${x+140}`},g);const wv=waves(x+20,x+140,G-2.5);mk('path',{d:`M${x+90} ${G-6}l3-6v6M${x+93} ${G-6}l-1.6-4`},g);
-  await pose('look',1100);await wait(4000);await pose('stand',900);gone(g);gone(wv)},
+ async sea(){if(me.x>W-170)return S.mountains();const x=me.x,g=prop('g',{},'gr');mk('path',{d:`M${x+16} ${G}q4-3 9-3H${x+170}`},g);const wv=waves(x+30,x+170,G-1.6);
+  const bt=prop('g',{}),bi=mk('g',{},bt);mk('path',{d:'M-9 0H9L6 4H-6ZM0 0V-17L9-2H0M0-17L-7-2H0',style:'fill:#fff'},bi);
+  const fl=prop('g',{},'gr'),fi=mk('g',{class:'fly'},fl);for(const[dx,dy]of[[0,0],[8,3]])mk('path',{d:`M${x+40+dx} ${G-40+dy}q2 -2 3.5 0q1.5 -2 3.5 0`},fi);
+  let on=true;const st=tick(now=>{const t=(now-t0)/1000;bt.setAttribute('transform',`translate(${(x+96+t*2).toFixed(1)} ${(G-6+Math.sin(t*1.6)*.8).toFixed(1)})`);bi.setAttribute('transform',`rotate(${(Math.sin(t*1.3)*4).toFixed(1)})`)}),t0=performance.now();
+  await pose('look',1100);await wait(2600);await pose('rest',1500);await wait(R(3500,5000));await pose('restUp',1300);await wait(1800);if(Math.random()<.12)pop('heart',me.hx+5,me.hy-7);await pose('rest',1000);await pose('stand',1400);gone(g);gone(wv);gone(bt);gone(fl);setTimeout(st,1300)},
  async stars(){await pose('rest',1500);await pose('restUp',1400);const x=me.x,g=prop('g',{});mk('path',{d:`M${x+30} ${G-70}a5 5 0 1 0 4 8a4 4 0 0 1 -4-8z`},g);
   for(const[dx,dy]of[[-30,-60],[-8,-72],[14,-58],[46,-64],[60,-52],[-46,-48]]){await wait(450);mk('circle',{cx:x+dx,cy:G+dy,r:.6,class:'hf'},g)}
   await wait(2500);if(Math.random()<.12)pop('heart',me.hx+3,me.hy-6);await wait(1000);gone(g);await pose('rest',1000);await pose('stand',1400)},
