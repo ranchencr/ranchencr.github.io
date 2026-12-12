@@ -43,6 +43,7 @@ section{margin-bottom:18vh}
 #side .ln{margin:0 0 28px;padding:0;list-style:none}
 #side .ln li{padding:10px 0;border-bottom:1px solid var(--line);line-height:1.8}
 #side .sub{color:var(--grey);font-size:13px;margin:6px 0 8px;grid-column:1/-1}
+#side .sub.yr{color:#111;margin-top:18px}.pg .sub.yr{color:#111;margin-top:40px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5vw 4vw;align-items:start}
 .ph{display:block;width:100%}
 .ph:hover{text-decoration:none}
@@ -173,10 +174,15 @@ const note=x=>{const o=x.l&&L[x.l]?L[x.l].o:'';let d=x.pn||x.t;for(const sep of[
 const subOf=x=>x.so||x.s||'';
 const wt=x=>x.t;
 const wp=x=>x.po||x.p;
-const yrs=h=>[...new Set([...h.w,...h.p].map(o=>o.x.y.split('.')[0]).concat(h.q.map(x=>x.y.split('.')[0])).filter(Boolean))].sort().join(', ');
+const mv=v=>{const[y,m]=(v||'').split('.');return +y*100+(+m||0)};
+const yrs=h=>[...new Set([...h.w,...h.p].map(o=>o.x.y).concat(h.q.map(x=>x.y)).filter(Boolean))].sort((a,b)=>mv(a)-mv(b)).join(', ');
+/* 照片分组：去过多次的地方先按“年.月”分（新的在前），再按子文件夹 */
+const heads=(list,st)=>{const multi=new Set(list.map(o=>o.x.y)).size>1;let ly=null,ls=null;return list.map(o=>{const y=o.x.y;let sb=subOf(o.x);if(sb===y)sb='';let h='';
+  if(multi&&y!==ly){h+=`<p class="sub yr"${st}>${y}</p>`;ly=y;ls=null}
+  if(sb&&sb!==ls)h+=`<p class="sub"${st}>${sb}</p>`;ls=sb;return h})};
 const L=D.locs,mapEl=$('map'),svgEl=$('msvg'),side=$('side');
 const hh=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');hh();addEventListener('resize',hh);
-const here=id=>({w:words.map((x,i)=>({x,i})).filter(o=>o.x.l===id),p:photos.map((x,i)=>({x,i})).filter(o=>o.x.l===id).sort((a,b)=>a.x.k-b.x.k),q:lines.filter(x=>x.l===id)});
+const here=id=>({w:words.map((x,i)=>({x,i})).filter(o=>o.x.l===id),p:photos.map((x,i)=>({x,i})).filter(o=>o.x.l===id).sort((a,b)=>mv(b.x.y)-mv(a.x.y)||a.x.k-b.x.k),q:lines.filter(x=>x.l===id)});
 let M=null;
 async function initMap(){
   if(M)return;if(!window.d3||!window.topojson){$('hint').textContent=tr('fail');return}
@@ -213,14 +219,14 @@ function openSide(id){const h=here(id),l=L[id];
   const cnt=[h.w.length?S[lang].nw(h.w.length):'',h.p.length?S[lang].np(h.p.length):''].filter(Boolean).join(' · ');
   $('sideB').innerHTML=`<button class="ttl" data-g="1"><span>${nm(l)}</span><span class="ar" aria-hidden="true">→</span></button><p class="e">${ys?ys+'<br>':''}${cnt}</p>`+(h.w.length?`<p class="g" style="margin:0 0 8px">${tr('w')}</p><ul>${h.w.map(o=>`<li><button data-w="${o.i}"><span>${wt(o.x)}</span><span class="g">${o.x.y}</span></button></li>`).join('')}</ul>`:'')
    +(h.q.length?`<p class="g" style="margin:0 0 8px">${tr('q')}</p><ul class="ln">${h.q.map(x=>`<li>${x.t}</li>`).join('')}</ul>`:'')
-   +(h.p.length?`<p class="g" style="margin:0 0 8px">${tr('p')}</p><div class="th">${h.p.map((o,k)=>{const sb=subOf(o.x),prev=k?subOf(h.p[k-1].x):'';return (sb&&sb!==prev?`<p class="sub">${sb}</p>`:'')+`<button data-p="${o.i}"><img src="${o.x.src}" alt="${cap(o.x)}" loading="lazy">${note(o.x)?`<span>${note(o.x)}</span>`:''}</button>`}).join('')}</div>`:'');
+   +(h.p.length?`<p class="g" style="margin:0 0 8px">${tr('p')}</p><div class="th">${(hd=>h.p.map((o,k)=>hd[k]+`<button data-p="${o.i}"><img src="${o.x.src}" alt="${cap(o.x)}" loading="lazy">${note(o.x)?`<span>${note(o.x)}</span>`:''}</button>`).join(''))(heads(h.p,''))}</div>`:'');
   side.hidden=false;side.scrollTop=0;side.dataset.l=id}
 $('sideB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){gallery(side.dataset.l);return}if(b.dataset.w)text(words[+b.dataset.w]);else{shown=here(side.dataset.l).p.map(o=>o.i);photo(shown.indexOf(+b.dataset.p))}});
 $('sx').addEventListener('click',()=>M&&M.near());
 $('back').addEventListener('click',()=>M&&M.home());
 function gallery(id){const h=here(id),l=L[id];galId=id;fromGal=false;
   let lastS=null;
-  const ph=h.p.map(o=>{const sb=subOf(o.x);const head=sb!==lastS&&sb?`<p class="sub" style="grid-column:1/-1">${sb}</p>`:'';lastS=sb;return head+`<button class="ph" data-gp="${o.i}"><img class="im" src="${o.x.src}" alt="${cap(o.x)}" loading="lazy">${note(o.x)?`<span class="cap">${note(o.x)}</span>`:''}</button>`}).join('');
+  const hd=heads(h.p,' style="grid-column:1/-1"');const ph=h.p.map((o,k)=>{return hd[k]+`<button class="ph" data-gp="${o.i}"><img class="im" src="${o.x.src}" alt="${cap(o.x)}" loading="lazy">${note(o.x)?`<span class="cap">${note(o.x)}</span>`:''}</button>`}).join('');
   openOv(`<div class="pg" style="max-width:1240px;margin:6vh auto 16vh"><h1>${nm(l)}</h1><p class="m">${yrs(h)}</p>`
    +(h.w.length?`<p class="lab g">${tr('w')}</p><ul class="idx">${h.w.map(o=>`<li><button data-gw="${o.i}"><span class="y">${o.x.y}</span><span class="tt">${wt(o.x)}</span><span class="pl">${wp(o.x)}</span></button></li>`).join('')}</ul>`:'')
    +(h.q.length?`<p class="lab g">${tr('q')}</p><ul class="lines">${h.q.map(x=>`<li><span class="y">${x.y}</span><span class="q">${x.t}</span><span class="pl"></span></li>`).join('')}</ul>`:'')
