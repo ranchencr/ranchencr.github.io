@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ran</title>
+<title>当我在路上 · Ran</title>
 <meta name="claude:search" content="一个极简的个人旅行作品网站：白底、单一字体、几乎没有装饰。标语为“生活的漫游者”。首页是“写下的”文字索引列表，下面是“看见的”照片网格，点开可阅读全文或看大图。另有一张只有黑色线框的世界地图，可拖动缩放，点地点上的黑点会飞过去，显示在那里写下的文字和拍的照片。风格类似欧洲艺术家和摄影师的个人作品集网站。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500&display=swap">
@@ -24,6 +24,7 @@ a:hover,button.t:hover{text-decoration:underline;text-underline-offset:3px}
 .pad{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
 header{display:flex;justify-content:space-between;align-items:baseline;gap:8px 24px;flex-wrap:wrap;padding-top:28px;padding-bottom:28px;position:sticky;top:0;background:#fff;z-index:2}
 header nav{display:flex;gap:22px;flex-wrap:wrap}
+.crumb{display:flex;gap:14px}
 .g{color:var(--grey)}
 .intro{max-width:30em;margin:12vh 0 16vh}
 section{margin-bottom:18vh}
@@ -105,7 +106,7 @@ body.m main,body.m footer{display:none}
 </style>
 </head>
 <body>
-<header class="pad"><a href="#top">Ran</a><nav><a href="#words">写下的</a><a href="#photos">看见的</a><a href="#map">去过的</a><a href="#about">关于</a></nav></header>
+<header class="pad"><span class="crumb"><a href="#top" data-home>Ran</a><a href="#top" class="g">当我在路上</a></span><nav><a href="#words">写下的</a><a href="#photos">看见的</a><a href="#map">去过的</a><a href="#about">关于</a></nav></header>
 
 <main class="pad" id="top">
   <p class="intro">生活的漫游者。<br><span class="g">我去过的，我见过的，我与之交谈过的。</span></p>
@@ -129,7 +130,7 @@ body.m main,body.m footer{display:none}
 <button id="back" class="t">回到世界</button><p id="hint" class="g">拖动、滚轮或双指缩放，点一个黑点降落。</p>
 <aside id="side" hidden><button id="sx" class="t" aria-label="关闭">关闭</button><div id="sideB"></div></aside></div>
 
-<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="bar pad"><span id="ovL">Ran</span><span style="display:flex;gap:22px"><button id="pv" class="t">上一张</button><button id="nx" class="t">下一张</button><button id="cl" class="t">关闭</button></span></div><div class="pad" id="ovB"></div></div>
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="bar pad"><span id="ovL">当我在路上</span><span style="display:flex;gap:22px"><button id="pv" class="t">上一张</button><button id="nx" class="t">下一张</button><button id="cl" class="t">关闭</button></span></div><div class="pad" id="ovB"></div></div>
 
 <script src="lib/d3.min.js"></script>
 <script src="lib/topojson-client.min.js"></script>
@@ -151,7 +152,7 @@ $('filt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 const ov=$('ov');
 function openOv(html,isPhoto){$('ovB').innerHTML=html;$('pv').style.display=$('nx').style.display=isPhoto?'':'none';ov.classList.add('on');ov.scrollTop=0;document.body.style.overflow='hidden';$('cl').focus()}
 let galId=null,fromGal=false;
-function closeOv(){if(fromGal&&galId){fromGal=false;gallery(galId);return}galId=null;$('ovL').textContent='Ran';ov.classList.remove('on');document.body.style.overflow=''}
+function closeOv(){if(fromGal&&galId){fromGal=false;gallery(galId);return}galId=null;$('ovL').textContent='当我在路上';ov.classList.remove('on');document.body.style.overflow=''}
 function photo(n){cur=(n+shown.length)%shown.length;const x=photos[shown[cur]];openOv(`<div class="view"><img class="im" src="${x.src}" alt="${x.t}"><p class="cap"><span>${x.t}</span><span class="g">${x.y}</span><span class="g">${cur+1} / ${shown.length}</span></p></div>`,true)}
 $('grid').addEventListener('click',e=>{const b=e.target.closest('.ph');if(b){shown=gshown;photo(shown.indexOf(+b.dataset.i))}});
 function text(x){openOv(`<article class="read"><h1>${x.t}</h1><p class="m">${x.p}, ${x.y}</p>${x.b.map(p=>`<p>${p}</p>`).join('')}${x.img?`<img src="${x.img.src}" alt="${x.t}">`:''}</article>`,false)}
