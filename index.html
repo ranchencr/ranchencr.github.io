@@ -33,7 +33,7 @@ header nav{display:flex;gap:22px;flex-wrap:wrap}
 #walk text{fill:var(--ink);stroke:none;font-family:inherit}
 #walk .gr,#walk .gr *{stroke:var(--grey)}
 #walk .pr,#me{transition:opacity 1s}
-#walk .fp{stroke:var(--grey);animation:fp 10s linear forwards}
+#walk .fp{stroke:var(--grey);animation:fp 4s linear forwards}
 #walk .pp{animation:pp 1.7s ease-out forwards}
 #walk .hf{fill:var(--ink)}
 #walk path.far{stroke:#b4b4b4}
@@ -319,7 +319,7 @@ function bubble(f,txt){const g=mk('g',{class:'pr'},PP),t=mk('text',{'font-size':
  mk('rect',{x:bx.toFixed(1),y:(f.hy-18).toFixed(1),width:(w+6).toFixed(1),height:11,rx:3},g).parentNode.insertBefore(g.lastChild,t);
  mk('path',{d:`M${(f.hx+f.dir*5).toFixed(1)} ${(f.hy-7).toFixed(1)}l${f.dir*2} -1.6`},g);gone(g,1500)}
 // 足迹
-let lastStep=0;function step(){const s=Math.floor(me.ph/Math.PI);if(s!==lastStep){lastStep=s;const y=G+1.2+(s&1)*1.6,x=me.x+3;const e=mk('path',{d:`M${(x-1.2).toFixed(1)} ${y}h2.4`,class:'fp'},FP);setTimeout(()=>e.remove(),10500)}}
+let lastStep=0;function step(){const s=Math.floor(me.ph/Math.PI);if(s!==lastStep){lastStep=s;const y=G+1.2+(s&1)*1.6,x=me.x+3;const e=mk('path',{d:`M${(x-.8).toFixed(1)} ${y}h1.6`,class:'fp'},FP);setTimeout(()=>e.remove(),4200)}}
 // 场景
 const ikL=(P2,s)=>{const a=LT,b=LS;let dx=P2[0],dy=P2[1],d=Math.min(Math.hypot(dx,dy),a+b-.01),bs=Math.atan2(dx,dy),c=Math.acos(Math.max(-1,Math.min(1,(a*a+d*d-b*b)/(2*a*d)))),u=bs+s*c,e=[a*Math.sin(u),a*Math.cos(u)];return[u,Math.atan2(dx-e[0],dy-e[1])]};
 function ride(dist,ms,onF){const x0=me.x;return new Promise(r=>{const t0=performance.now();const f=now=>{const k=Math.min(1,(now-t0)/ms),e=ez(k);me.x=x0+dist*e;onF&&onF(me.x-x0,now,k);k<1?requestAnimationFrame(f):r()};requestAnimationFrame(f)})}
