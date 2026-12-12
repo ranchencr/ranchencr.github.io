@@ -431,7 +431,7 @@ const S={
  async torii(){const gx=me.x+40,g=prop('path',{d:`M${gx-14} ${G}V${G-44}M${gx+14} ${G}V${G-44}M${gx-24} ${G-50}Q${gx} ${G-45} ${gx+24} ${G-50}M${gx-19} ${G-38}H${gx+19}M${gx} ${G-45.5}v7.5`});
   await pose('look',1100);await wait(2600);await pose('stand',800);gone(g,9000)}
 };
-let bag=[],sinceAir=99;const next=()=>{if(!bag.length){bag=Object.keys(S).filter(k=>k!=='sleep'&&(k!=='rest2'||Math.random()<.7));for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}
+let bag=[],sinceAir=99;const next=()=>{if(!bag.length){bag=Object.keys(S).filter(k=>k!=='sleep'&&k!=='football'&&(k!=='rest2'||Math.random()<.7));for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}
  let k=bag.shift();if(k==='family'&&sinceAir<6){if(bag.length){bag.push(k);k=bag.shift()}else k='rest'}sinceAir=k==='airport'?0:sinceAir+1;return k};
 async function life(){await wait(1500);for(;;){walk(me,true);const d=R(4500,8500);if(Math.random()<.1){await wait(d*R(.3,.6));mood();await wait(d*.4)}else await wait(d);
   if(me.x<40||me.x>W-90)continue;walk(me,false);[...PR.children,...FR.children].forEach(e=>{e.style.opacity=0;setTimeout(()=>e.remove(),1000)});await wait(900);try{await S[next()]()}catch(e){}me.g.style.opacity=1;me.dir=1;me.ra=0}}
