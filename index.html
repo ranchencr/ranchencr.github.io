@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ran</title>
+<meta name="claude:search" content="一个极简的个人旅行作品网站：白底、单一字体、几乎没有装饰。标语为“生活的漫游者”。首页是“写下的”文字索引列表，下面是“看见的”照片网格，点开可阅读全文或看大图。另有一张只有黑色线框的世界地图，可拖动缩放，点地点上的黑点会飞过去，显示在那里写下的文字和拍的照片。风格类似欧洲艺术家和摄影师的个人作品集网站。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500&display=swap">
+<style>
+/* VOICE hushed, the site steps back so her work speaks
+   IDEA a European artist's portfolio site: name, index, images, nothing else
+   PICTURE her photographs in a plain grid
+   COLOUR white paper, black text, one mid grey; nothing else
+   TYPE one face, one size, weight barely varies
+   LAYOUT name top left, links top right; index list; image grid; about; tiny footer; #map is a full-screen line-only world map */
+:root{color-scheme:light;--ink:#111;--grey:#8a8a8a;--line:#e8e8e8}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.6 "Helvetica Neue",Helvetica,Arial,"Noto Sans SC","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a,button{color:inherit;text-decoration:none;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-align:left}
+a:hover,button.t:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
+.pad{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:8px 24px;flex-wrap:wrap;padding-top:28px;padding-bottom:28px;position:sticky;top:0;background:#fff;z-index:2}
+header nav{display:flex;gap:22px;flex-wrap:wrap}
+.g{color:var(--grey)}
+.intro{max-width:30em;margin:12vh 0 16vh}
+section{margin-bottom:18vh}
+.lab{color:var(--grey);margin:0 0 18px}
+.idx{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.idx li{border-bottom:1px solid var(--line)}
+.idx button{display:grid;grid-template-columns:5em minmax(0,1fr) 12em;gap:24px;width:100%;padding:12px 0}
+.idx button:hover .tt{text-decoration:underline;text-underline-offset:3px}
+.idx button:hover{text-decoration:none}
+.idx .y{font-variant-numeric:tabular-nums}
+.idx .pl{color:var(--grey);text-align:right}
+.lines{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.lines li{display:grid;grid-template-columns:5em minmax(0,1fr) 12em;gap:24px;padding:14px 0;border-bottom:1px solid var(--line)}
+.lines .q{font-size:16px;line-height:1.8}
+.lines .pl{color:var(--grey);text-align:right}
+#side .ln{margin:0 0 28px;padding:0;list-style:none}
+#side .ln li{padding:10px 0;border-bottom:1px solid var(--line);line-height:1.8}
+#side .sub{color:var(--grey);font-size:13px;margin:6px 0 8px;grid-column:1/-1}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5vw 4vw;align-items:start}
+.ph{display:block;width:100%}
+.ph:hover{text-decoration:none}
+.ph .im{width:100%;aspect-ratio:4/5!important;height:auto;display:block;object-fit:contain;object-position:50% 100%}
+.ph .cap{display:block;margin-top:8px;color:var(--grey)}
+.ph:hover .cap{color:var(--ink)}
+.filt{display:flex;gap:18px;margin:0 0 18px}
+.filt button{color:var(--grey)}
+.filt button[aria-pressed=true]{color:var(--ink)}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-bottom:28px;color:var(--grey)}
+.ov{position:fixed;inset:0;background:#fff;z-index:10;display:none;overflow:auto}
+.ov.on{display:block}
+.ov .bar{display:flex;justify-content:space-between;padding-top:28px;padding-bottom:28px;position:sticky;top:0;background:#fff}
+.read{max-width:34em;margin:8vh auto 20vh}
+.read h1{font:inherit;margin:0}
+.read .m{color:var(--grey);margin:0 0 3em}
+.read img{display:block;max-width:100%;max-height:80svh;width:auto;margin:3em 0 0}
+.read p{margin:0 0 1.2em;font-size:16px;line-height:1.85}
+.view{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100svh - 90px);padding-bottom:40px}
+.view .im{max-height:76svh;max-width:100%;width:auto;height:auto;display:block}
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3vw}
+.about p{margin:0 0 1em;text-wrap:balance}
+.view .cap{margin-top:14px;display:flex;gap:24px;flex-wrap:wrap;justify-content:center}
+#map{position:fixed;left:0;right:0;bottom:0;top:var(--hh,80px);background:#fff;z-index:1;display:none;touch-action:none}
+body.m #map{display:block}
+body.m main,body.m footer{display:none}
+#msvg{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+#msvg:active{cursor:grabbing}
+#borders{fill:none;stroke:#111;stroke-width:.6px;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.dot{cursor:pointer}
+.dot circle.c{fill:#111;transition:r .2s}
+.dot circle.h{fill:transparent}
+.dot:hover circle.c,.dot.on circle.c{r:4px}
+#side .ttl{display:flex;align-items:baseline;gap:10px;font-size:22px;line-height:1.3;margin:0 0 4px}
+#side .ttl .ar{font-size:18px;transition:transform .3s}
+#side .ttl:hover{text-decoration:none}
+#side .ttl:hover span:first-child{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+#side .ttl:hover .ar{transform:translateX(5px)}
+.pg h1{font:inherit;margin:0}
+.pg .m{color:var(--grey);margin:0 0 48px}
+.pg .lab{margin-top:40px}
+.pg .sub{color:var(--grey);margin:24px 0 12px}
+.dot text{font-size:12px;fill:#111;paint-order:stroke;stroke:#fff;stroke-width:4px;opacity:0;transition:opacity .3s;pointer-events:none}
+.dot:hover text,.dot.on text,#map.near .dot text{opacity:1}
+#back{position:absolute;left:max(4vw,16px);bottom:24px;display:none}
+#map.near #back{display:block}
+#hint{position:absolute;left:max(4vw,16px);bottom:12px;margin:0;font-size:13px}
+#map.near #hint{display:none}
+#side{position:absolute;top:0;right:0;bottom:0;width:min(380px,100%);background:#fff;border-left:1px solid var(--line);overflow:auto;padding:24px max(2vw,20px) 40px}
+#sx{float:right}
+#side h2{font:inherit;margin:0}
+#side .e{color:var(--grey);margin:0 0 28px}
+#side ul{list-style:none;margin:0 0 28px;padding:0;border-top:1px solid var(--line)}
+#side li button{display:flex;justify-content:space-between;gap:16px;width:100%;padding:10px 0;border-bottom:1px solid var(--line)}
+#side .th{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#side .th img{width:100%;aspect-ratio:4/5;object-fit:contain;object-position:50% 100%;display:block}
+#side .th span{display:block;color:var(--grey);font-size:13px;margin-top:4px}
+@media(max-width:700px){#side{top:auto;height:52%;width:100%;border-left:0;border-top:1px solid var(--line)}#map.near #back{bottom:calc(52% + 16px)}}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.idx button{grid-template-columns:4em minmax(0,1fr)}.idx .pl{display:none}.lines li{grid-template-columns:4em minmax(0,1fr)}.lines .pl{display:none}.about{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="pad"><a href="#top">Ran</a><nav><a href="#words">写下的</a><a href="#photos">看见的</a><a href="#map">去过的</a><a href="#about">关于</a></nav></header>
+
+<main class="pad" id="top">
+  <p class="intro">生活的漫游者。<br><span class="g">我去过的，我见过的，我与之交谈过的。</span></p>
+
+  <section id="words"><p class="lab">写下的</p><ul class="idx" id="wordsIdx"></ul><div id="linesWrap"><p class="lab" style="margin-top:64px">一两句</p><ul class="lines" id="lines"></ul></div></section>
+
+  <section id="photos">
+    <div class="filt" id="filt" role="group" aria-label="照片分类"><span class="g" style="margin-right:auto">看见的</span></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="about" class="about">
+    <p class="g">关于</p>
+    <div><p>Ran。</p><p>去过的每一个地方，我都会带走它的一部分，<br>再带着它去下一个地方。</p><p>有些时候，我好像跳出了“我也是一个人类”这件事，<br>飘在街上，到处观察。</p><p><a href="mailto:rc5404@nyu.edu">rc5404@nyu.edu</a></p></div>
+  </section>
+</main>
+
+<footer class="pad"><span>© 2026 Ran</span></footer>
+
+<div id="map" aria-label="去过的：世界地图"><svg id="msvg"><g id="mg"><path id="borders"></path></g><g id="dots"></g></svg>
+<button id="back" class="t">回到世界</button><p id="hint" class="g">拖动、滚轮或双指缩放，点一个黑点降落。</p>
+<aside id="side" hidden><button id="sx" class="t" aria-label="关闭">关闭</button><div id="sideB"></div></aside></div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="bar pad"><span id="ovL">Ran</span><span style="display:flex;gap:22px"><button id="pv" class="t">上一张</button><button id="nx" class="t">下一张</button><button id="cl" class="t">关闭</button></span></div><div class="pad" id="ovB"></div></div>
+
+<script src="lib/d3.min.js"></script>
+<script src="lib/topojson-client.min.js"></script>
+<script>
+{
+const D={"words": [{"y": "2026.4", "t": "阿姆斯特丹", "p": "荷兰", "img": {"src": "images/amsterdam.jpg", "r": "1200/1800"}, "b": ["这学期去过那么多地方，第一次在坐上返程飞机时生发出强烈的不舍感。太喜欢阿姆斯特丹了，起飞时我一直注视着窗外，看自己离这座城市的灯火越来越远，直到云雾将我们彻底隔开。", "第一天一个人在城市里晃悠，在地图上看起来大大的运河区实际走起来并不远，有趣的小店太多，眼睛比腿更想贪婪地抚摸一切。", "坐地铁到市中心时遇见一对黑人夫妇着急赶车，丈夫的钱包里掉出了一张卡片。看到时我想，帮他吧！如果那张卡片很重要呢。于是我很快从地上捡起那张卡片追过去递给已经上车的他，似乎是因为跑得太急情绪比较激动，他拿着卡片后一直说thank you，thank you，最后向我说god bless you. 嘿！人真是在给予中才能获得最大的幸福感与满足感，我好庆幸帮助了他。", "在zilch外被它橱窗展示的搭配所吸引于是进去试了一大堆衣服，试了很多整得我自己都不好意思了，但是店员姐姐说：that’s why they are there. 美丽布料制成的衣服因为一次次的尝试才能完成它们的使命！", "后来打算从Haarlemmerdijk这条街离开的时候突然转进一家卖手工皮具与饰品的小店Cellarrich，进去时我一定想不到最后会和两位老奶奶聊快四十分钟的天！<br>我说来到阿姆斯特丹后觉得这里完全就是一个city City，蓝围巾奶奶说： wow，在你说这句话之前我一直觉得这里是个countryside，你可以通过自行车去所有地方，一切都小小的，除了人大大的。<br>我分享自己这学期去过的旅行地：<br>讲到特罗姆瑟，围裙奶奶说她的儿子正在那里上大学，并且她刚从挪威回来，还带回一本当地时令菜谱，里面是按照月份划分的每个月可以做些什么菜，很像中国文化里的因时而食。<br>我们讲到不同国家的差异，Netherland税高福利好女性地位高；意大利南北不像一个国家，女性地位不高；挪威很安全，不关车门也不会让路过的人觉得这里肯定是发生了什么crime…<br>我们讲到上个周我去了巴黎，住在了朋友家，她们说那完全就是一个luxury！巴黎太美太有趣，她们还推荐了柏林但可能这学期我来不及去了！<br>我们还聊到上学期我在纽约，然后得知New York来自于Netherland被迫把New Amsterdam转让给England，为纪念约克公爵改名为New York，而地名如Harlem，Brooklyn，其实都是阿姆斯特丹旁边的区域！这太有意思了。<br>我们还讲到中医针灸，因为围裙奶奶在学一些中医！讲到人体是一个整体，每个部位都是相连的…我从来没想过会和别人聊这些。<br>走的时候她们祝我enojy your adventures in Europe 并且留下了合照，真好！", "晚上回家的路上偶遇了一场现代舞表演，肢体的表达如此有趣！他们的音乐编排也很棒，一直在讲故事。", "在Keukenhof就是一只蝴蝶进入了花花的世界，我还戴了第一天买的蝴蝶耳环！第一次完完全全被郁金香的美所折服，第一次这么喜欢春天。自然能给我好多好多能量，喜欢有花又有水的地方。", "在这座城市闲逛也很有意思。<br>越旅行越知道自己喜欢什么样的旅行，适合什么样的旅行。<br>喜欢3/4天不太长的旅行，因为一般超过这个时间我就会想家；<br>如果去一个地方一定是因为我有想要去看/去做的事情，把那两三件事情计划好后别的都留白！本就是短暂地踏入别人的日常生活，那就像他们一样完全沉浸在那个环境中，遇见什么便拥抱什么！<br>喜欢solotrip与朋友相伴相结合，solotrip更能迸发出与陌生人有趣的对话，有朋友相伴更有安全感。<br>别的想到了再补充哈哈哈哈。", "去了Foam摄影博物馆，<br>看生育，看战争；看支离破碎，看家破人亡。连贯影像的叙事能力真的很强，很震撼人心。", "非常非常喜欢梵高博物馆。<br>它的讲解器是我遇到过最好的，应该是真人一字一句录的因为我听到了一些平翘舌弄混的地方哈哈哈，瑕疵使其更真实！配乐，音效，讲解内容都很棒！<br>一路走一路看梵高的人生，在看到最后的《杏花》，看到Vincent送给刚出生的Vincent最美好的祝福的时候，没人能不为之动容。希望，欣欣向荣，向上…<br>谢谢你，Vincent，让我看到平凡世界的美。<br>美好的艺术就是可以跨越一切打动人心，让人在心里荡起涟漪。", "在Dak喝了咖啡，店里用的是我最喜欢的不同颜色的陶瓷杯们，咖啡也是名副其实，风味独特且让人记忆深刻，希望我未来开的咖啡店也能这样好！", "在阿姆斯特丹的最后几个小时用在了漫步上，短短的几天有好些路已经是第五六遍走。树荫，运河，自行车……", "下次来要骑着自行车在这个城市里穿梭！<br>他们的车柄都是宽宽的回弯的，看起来就是舒适型的，虽然他们骑车很疯狂，完全不让人，比意大利的摩托车还狂野哈哈。", "一路上遇到的人都很好，真好。<br>爱你，阿姆斯特丹，<br>我们再见。"], "l": "amsterdam", "g": true}, {"y": "2026.3", "t": "特罗姆瑟", "p": "挪威", "img": null, "b": ["平躺在北冰洋面上时，我的身体如一叶扁舟，手臂作桨板，带我到任何想去的地方。抬头所见的是那样纯粹而美好的天空，我甚至忘记去想象那朵云像什么，只觉得快落山的夕阳把它照得很温柔。", "和两个从罗马来的姐姐以及一对法国情侣一起漂浮，在他们的带领下尝试了从将近三米高的平台上跳水。冰冷、咸、头发湿了、好好玩，谢谢我又勇敢了一次。", "我们的向导是一个个子很高，强壮，开朗，可爱且幽默的姐姐。在温暖的小木屋里，我们一边听她讲自己恋爱、工作的故事，一边吃夹着带有焦糖香棕奶酪的现烤华夫饼。", "学了半学期的意大利语让我们成功和那两位姐姐说上话。我们讲述了是如何从佛罗伦萨坐大巴到博洛尼亚，从博洛尼亚飞到阿姆斯特丹，再从阿姆斯特丹转机至奥斯陆，在奥斯陆机场熬了一整个大通宵最后终于在第二天早上飞抵特罗姆瑟。", "我俩讲得眉飞色舞，她俩听得目瞪口呆。", "有趣的是后来目瞪口呆的变成了我们，因为得知她们在两周内玩遍了成都、北京、西安、深圳、桂林……", "蓝调的时候我会扇动翅膀。<br>向导说那是一个独属于这个峡湾Kaldfjorden的蓝。", "北极光之神很眷顾我们。<br>在Telegrafbukta公园，我们见证了它从远处小小的一朵，逐渐演化成火焰般绚烂，到最后晕染了整片天空，并逐渐消失在夜色里。<br>好幸运，好幸福。<br>在走回家的路上蓝绿色的极光又突然出现在头顶，我一边朝它跑去，一边踩进大雪堆里。", "出海钓鱼是个运气活儿，所谓天时地利人和。<br>船长把我diāng进驾驶舱给我戴上船员帽，于是我成了副船长。Paolo给我们熬鱼汤，暖呼呼的像俄罗斯的红菜汤，多了些鱼的鲜味与胡椒的辛辣。", "在我俩觉得零缺点超完美的小屋里做饭是一件太幸福的事情。前一天晚上从超市大采购的食材，加上房东老哥配备的完美厨具，perfetto。", "想起到这儿的第一天下午坐在Riso看着地图上这个从最北走到最南只需要两小时四十分钟的小岛，心里还在发愁该怎样度过三天，毕竟来之前看到的天气预报是全程下雨。", "谁能想到呢？<br>第一天的Bardus预言成功了，它的含义是：<br>Something that might happen unexpectedly.<br>所以，我们在的每一天都是晴天。"], "l": "tromso", "g": true}, {"y": "2025.7", "t": "乌苏回响", "p": "新疆", "img": {"src": "images/wusun.jpg", "r": "1279/1707"}, "b": ["当越野车师傅说过了前面那个山口大多数手机都能开始收到信号的时候，我知道，我将重启与这个世界的被动链接了，而我似乎并不情愿。", "在徒步开始之前，我从未有过长时间没有信号的经历。“没有信号”，这听起来是一件多么可怕的事情。我害怕自己错过学校的邮件，害怕朋友间分享了什么新事情而我没有第一时间参与，害怕自己的生活因为没有小红书可刷而变得空洞乏味...我确实有好多的害怕。“没有信号”斩断了我与更远处的人和事链接的通道，那些隐藏的还未被探索到的机会和情绪，都随着信号消失了。", "走去天堂湖的路上，朋友拿起相机说要录个视频叫“徒步的意义是什么？”，毫无准备，我脱口而出：眼前和脚下都是风景。太美了，所以当我抬起头时只想看那陡峭的达坂、远处有积雪的高山、正在吃着草的小牛和小羊；太难走了，所以要一直低着头看路，看走三步滑一步的碎石子路、看刚下过雨所以湿滑的泥泞路、看一不小心就会踩空的悬崖路。大脑所有的能量都被我用来思考下一步踏在哪里，我就这样走了五天，大多数的脚步都稳稳当当。", "走在路上的时候我突然发现，眼前的现实比那些虚无缥缈的远方重要太多了。一步没踩稳就可能崴脚或是摔下悬崖，而错过一个洪流里的信息，真的算不上什么。前两天和朋友聊天时他教会我一个新名词，FOMO，错失恐惧症，好准确。或许此时我该拿出那句“属于你的终将属于你，不属于你的无论如何也会失去”来安慰自己，但自幼便被深刻教育天道酬勤道理的我，又怎会那么容易在贪婪地收集信息和遍历所有上放过自己...", "有人说手机似乎已经成为了人的一个器官，这不是没有道理。接收到信号后便下意识的打开微信和小红书，仿佛这一切早已形成肌肉记忆。可那时那刻，于我而言，朋友圈索然无味，小红书似乎也调不起我的兴趣，我和朋友打趣说这是戒网瘾成功了，但我其实知道过不了两天我就将又回到信息大海里，无论是沉浮，抑或是漂泊。多么可惜。", "会打回原形吗，或许会的；但后来的我一定懂得，眼前的，才是最重要的。"], "l": "wusun", "g": true}, {"y": "2024.6", "t": "芒市五日半", "p": "云南 德宏", "img": {"src": "images/mangshi.jpg", "r": "1440/1080"}, "b": ["从一开始，模模糊糊在邮件里刷到这个项目，填了申请，再到后来被一些关于质疑芒市安全性的帖子刷屏，被军训的疲惫拖累，看着天气预报未来一周都是雨，而云南又多地质灾害…一度想过不再参与。毕竟，回家睡大觉有什么不好呢。", "28号，五点起床，中转成都天府并于下午三点抵达芒市。办理入住后便迫不及待想去逛逛这座我以前从未听闻的地方。一元钱的公交车十五分钟一班，在等到耐心耗尽以为不会再有车来并且已经走回马路对面时，12路公交车朝我们驶来。那个时候，我猜这段旅程会有无数次雨过天晴。<br>农贸市场里卖水果的商户很多，符合我对云南省盛产水果的印象。有趣的是，我们最终挑中的不是产自本地的，而是进口自缅甸的芒果圣德龙，确实香甜。<br>晚饭在一家无人光临的似农家乐的餐馆。菜一上桌便收不住筷子了，炒菌子、干拌牛肉、土豆炒乌鸡…还有特产于当地似薄荷又似香菜的草草，在东方绿舟呆了一周，这样色香味俱全的食物如何不吸引我。", "29号，车程一小时到达保护站，在一片白茫茫的云雾里给自己取了自然名—“小火”。下午和巡护员去收取野外红外线照相机。“阴晴不定牛仔裤小胆子破体力”，穿梭于雨林之中，我顾不及拦住头上的雨，也顾不及脚不陷进泥里。<br>午饭和晚饭在同一家农户中，酸萝卜老鸭汤最得我心，不同于家里的做法，在这里，萝卜被切成薄片状，鸭杂鸭血一同入汤，老鸭汤置于圆桌最中央，金黄而诱人。晚饭中胡萝卜炖猪蹄替代老鸭汤成为主角，掩盖不了老演员茶叶蛋的鲜香细腻和皮蛋的透亮弹爽。第一次正式的认识人参果，皮薄肉厚被它演绎得淋漓尽致，虽说外表尽是瘢痕，但内里果肉嫩黄，汁水饱满，爱极了。<br>见到了当地的水烟，如炮筒般的烟管可以罩住半张脸，村民说这样吸烟危害更小，吸烟也是追求起健康来了。", "30号，上山，除草，种树。<br>鉴于深切了解自己一怕跑步二怕爬坡的习性，自觉地走到队伍的最后方，当起了掉队兵。爬坡很累，锄头很重，虫子很多，土地很滑。奇怪的是，下山时我竟怀念起扛着锄头上下山的道路，仿佛心率165也乐在其中。<br>午饭是在山坡上就地解决的，背了一路的两个粽叶包上的食物也在此刻显明身份。一块三个巴掌大的是白米饭，米香难抑，一块半个巴掌大的是炸肉，虽柴但入味，极香。<br>晚饭是鲤鱼和鸡汤还有各种炒菜。这是我第一次见鲤鱼在餐桌上的形态，以前只见其在池塘里摇摆的姿态，印象里它只是景观动物，这样一下，着实有些割裂。", "31号与1号六一儿童节是围着小孩子转的。自然教育，教育，气球，花草，游戏…这些词围着我转了很久。看到小孩子们特别听话，一方面觉得可以减轻一些管理压力，一方面又不自觉地思考，他们是否是在日常生活中被无限的压抑，才被框限于大人喜欢的样子。<br>和一个五年级小朋友聊天时问他以后会想读大学吗，他说不，以后去外省，去广东。“去广东”？又过上打工的日子，重复父辈的生活吗。我苦笑，只能拍拍他说：大学是一定要读的，你一定要去上大学。<br>我们的这一程，又能给他们带来些什么呢？", "2号上午观猴，中缅灰叶猴/菲氏叶猴/灰猴，做了四天围绕你的工作终于要见到你啦！隔沟望猴，小猴有着长长的尾巴，有时还特意用屁股对着我们，这又搞笑又可爱。下午是徒步，盘山一周，格外精彩。从云雾中钻入山林，“探访”护林员家易地搬迁前的旧址，偶遇大大小小的蘑菇，尝食红色的、白色的野果子，被科普各种具有不同药用价值的植物…既顾头又顾脚的能力依旧欠缺，一脚踩进新鲜的牛粪里只能回赠大自然一份惊声尖叫。<br>走至开阔处时，豁然开朗。天空放晴，树木丛生。我张开双臂拥抱这自然，也定格下这瞬间。我很喜欢。", "初中时读到过“人体博物馆”这个概念，这几天陪伴我们的护林员们就像是专注于大自然的博物馆，没有那么丰厚的收入，居住在山林里，但眼里身上都透露着对环保工作的无限热情，令人动容。", "离开学校这个“象牙塔”，或者说，“逃离”这个围墙内的世界，我见识到更广阔也更鲜活的世界。我见识到不一样的人，也参与了不同的生活。", "后来我知道了，雨不会过，但天会晴。", "最后，我不那么怕各种各样奇形怪状的虫子了。"], "l": "mangshi", "g": true}], "photos": [{"t": "Kyoto", "y": "2024.11", "src": "images/p-4ca69225bf.jpg", "r": "1620/1080", "f": "day", "l": "kyoto", "g": true, "o": 5}, {"t": "Carskill, New York", "y": "2025.11", "src": "images/p-07d917c0a6.jpg", "r": "1800/1350", "f": "day", "l": "catskill", "g": false, "o": 99}, {"t": "Robot Dreams, Coney Island, New York", "y": "2025.8", "src": "images/p-0db56632b9.jpg", "r": "1200/1800", "f": "day", "l": "newyork", "g": false, "o": 99}, {"t": "Ferry, New York", "y": "2025.9", "src": "images/p-cea7043ff5.jpg", "r": "1800/1200", "f": "day", "l": "newyork", "g": true, "o": 4}, {"t": "Piazza dell'Indipendenza, Firenze", "y": "2026.1", "src": "images/p-4d30130931.jpg", "r": "1800/1202", "f": "day", "l": "firenze", "g": false, "o": 99}, {"t": "Tibidabo, Barcelona", "y": "2026.1", "src": "images/p-883316f181.jpg", "r": "1200/1800", "f": "day", "l": "barcelona", "g": false, "o": 99}, {"t": "Barcelona", "y": "2026.1", "src": "images/p-a0b24a3fcd.jpg", "r": "1800/1200", "f": "day", "l": "barcelona", "g": false, "o": 99}, {"t": "Flowers at my window, Firenze", "y": "2026.2", "src": "images/p-feac6962ac.jpg", "r": "1800/1193", "f": "day", "l": "firenze", "g": false, "o": 99}, {"t": "San Siro, Milano", "y": "2026.2", "src": "images/p-bc1e8f575b.jpg", "r": "1800/1193", "f": "day", "l": "milano", "g": true, "o": 3}, {"t": "Leysin, Switzerland", "y": "2026.2", "src": "images/p-300f937041.jpg", "r": "1350/1800", "f": "day", "l": "leysin", "g": true, "o": 2}, {"t": "Milano Cortina 2026, Milano", "y": "2026.2", "src": "images/p-0f6faffee9.jpg", "r": "1800/1193", "f": "day", "l": "milano", "g": false, "o": 99}, {"t": "Arctic Cathedral, Tromsø", "y": "2026.3", "src": "images/p-1234bcd656.jpg", "r": "1350/1800", "f": "day", "l": "tromso", "g": true, "o": 1}, {"t": "Villa La Pietra, Firenze", "y": "2026.4", "src": "images/p-b655043f9f.jpg", "r": "1350/1800", "f": "day", "l": "firenze", "g": false, "o": 99}, {"t": "Keukenhof, Netherlands", "y": "2026.4", "src": "images/p-4ff6656d4c.jpg", "r": "1350/1800", "f": "day", "l": "keukenhof", "g": true, "o": 0}, {"t": "Keukenhof, Netherlands", "y": "2026.4", "src": "images/p-22bb402609.jpg", "r": "1350/1800", "f": "day", "l": "keukenhof", "g": false, "o": 99}, {"t": "Chelsea, New York", "y": "2025.12", "src": "images/p-3d30586367.jpg", "r": "1204/1800", "f": "day", "l": "newyork", "g": false, "o": 99}, {"t": "Kyoto", "y": "2024.11", "src": "images/p-3a4cab7d91.jpg", "r": "1200/1600", "f": "day", "l": "kyoto", "g": false, "s": ""}, {"t": "Kyoto", "y": "2024.11", "src": "images/p-ae2ddceb5c.jpg", "r": "1200/1600", "f": "day", "l": "kyoto", "g": false, "s": ""}, {"t": "Kyoto", "y": "2024.11", "src": "images/p-a586d0ed24.jpg", "r": "1200/1600", "f": "day", "l": "kyoto", "g": false, "s": ""}, {"t": "Kyoto", "y": "2024.11", "src": "images/p-3089ae2bca.jpg", "r": "1179/712", "f": "day", "l": "kyoto", "g": false, "s": ""}, {"t": "Kyoto", "y": "2024.11", "src": "images/p-a34e97f3ec.jpg", "r": "1200/1600", "f": "day", "l": "kyoto", "g": false, "s": ""}, {"t": "Kyoto", "y": "2024.11", "src": "images/p-6a6b2388c0.jpg", "r": "1067/1600", "f": "day", "l": "kyoto", "g": false, "s": ""}, {"t": "Kyoto", "y": "2024.11", "src": "images/p-5e157a3e7e.jpg", "r": "1600/1067", "f": "day", "l": "kyoto", "g": false, "s": ""}, {"t": "Kyoto", "y": "2024.11", "src": "images/p-5c23203dab.jpg", "r": "1067/1600", "f": "day", "l": "kyoto", "g": false, "s": ""}, {"t": "Kyoto", "y": "2024.11", "src": "images/p-4fdfc10a05.jpg", "r": "1600/1067", "f": "day", "l": "kyoto", "g": false, "s": ""}, {"t": "Kyoto", "y": "2024.11", "src": "images/p-4ea5ae2c4f.jpg", "r": "1067/1600", "f": "day", "l": "kyoto", "g": false, "s": ""}, {"t": "Kyoto", "y": "2024.11", "src": "images/p-a55030bad3.jpg", "r": "1067/1600", "f": "day", "l": "kyoto", "g": false, "s": ""}, {"t": "Kyoto", "y": "2024.11", "src": "images/p-8dd74f9de7.jpg", "r": "1440/1080", "f": "day", "l": "kyoto", "g": false, "s": ""}, {"t": "Tōfuku-ji, Kyoto", "y": "2024.11", "src": "images/p-e6a07bd089.jpg", "r": "1202/1600", "f": "day", "l": "kyoto", "g": false, "s": "东福寺"}, {"t": "Tōfuku-ji, Kyoto", "y": "2024.11", "src": "images/p-9dca3a6817.jpg", "r": "1202/1600", "f": "day", "l": "kyoto", "g": false, "s": "东福寺"}, {"t": "Tōfuku-ji, Kyoto", "y": "2024.11", "src": "images/p-fb53841450.jpg", "r": "1200/1600", "f": "day", "l": "kyoto", "g": false, "s": "东福寺"}, {"t": "Tōfuku-ji, Kyoto", "y": "2024.11", "src": "images/p-92ed9d79e4.jpg", "r": "978/1304", "f": "day", "l": "kyoto", "g": false, "s": "东福寺"}, {"t": "Tōfuku-ji, Kyoto", "y": "2024.11", "src": "images/p-b27405b294.jpg", "r": "1440/1080", "f": "day", "l": "kyoto", "g": false, "s": "东福寺"}, {"t": "Rurikō-in, Kyoto", "y": "2024.11", "src": "images/p-3ff590c20a.jpg", "r": "1080/1440", "f": "day", "l": "kyoto", "g": false, "s": "琉璃光院"}, {"t": "Rurikō-in, Kyoto", "y": "2024.11", "src": "images/p-5ee71dc728.jpg", "r": "1440/1080", "f": "day", "l": "kyoto", "g": false, "s": "琉璃光院"}, {"t": "Rurikō-in, Kyoto", "y": "2024.11", "src": "images/p-35ed2f3613.jpg", "r": "1440/1080", "f": "day", "l": "kyoto", "g": false, "s": "琉璃光院"}, {"t": "Rurikō-in, Kyoto", "y": "2024.11", "src": "images/p-c31d5e1259.jpg", "r": "1080/1440", "f": "day", "l": "kyoto", "g": false, "s": "琉璃光院"}, {"t": "Rurikō-in, Kyoto", "y": "2024.11", "src": "images/p-013c370873.jpg", "r": "1080/1440", "f": "day", "l": "kyoto", "g": false, "s": "琉璃光院"}, {"t": "Kamo River, Kyoto", "y": "2024.11", "src": "images/p-67d4cf8eeb.jpg", "r": "1200/1600", "f": "day", "l": "kyoto", "g": false, "s": "鸭川"}, {"t": "Kamo River, Kyoto", "y": "2024.11", "src": "images/p-9b5280c2bc.jpg", "r": "1200/1600", "f": "day", "l": "kyoto", "g": false, "s": "鸭川"}], "locs": {"mangshi": {"n": "芒市", "e": "Mangshi", "c": [98.58, 24.43]}, "wusun": {"n": "乌孙古道", "e": "Wusun Trail", "c": [81.3, 42.9]}, "tromso": {"n": "特罗姆瑟", "e": "Tromsø", "c": [18.96, 69.65]}, "amsterdam": {"n": "阿姆斯特丹", "e": "Amsterdam", "c": [4.9, 52.37]}, "milano": {"n": "米兰", "e": "Milano", "c": [9.19, 45.46]}, "leysin": {"n": "莱森", "e": "Leysin", "c": [7.01, 46.34]}, "firenze": {"n": "佛罗伦萨", "e": "Firenze", "c": [11.25, 43.77]}, "newyork": {"n": "纽约", "e": "New York", "c": [-73.99, 40.73]}, "catskill": {"n": "Catskill", "e": "New York State", "c": [-74.2, 42.15]}, "kyoto": {"n": "京都", "e": "Kyoto", "c": [135.77, 35.01]}, "barcelona": {"n": "巴塞罗那", "e": "Barcelona", "c": [2.17, 41.39]}, "keukenhof": {"n": "库肯霍夫", "e": "Keukenhof", "c": [4.546, 52.27]}}, "lines": []};
+const words=D.words,photos=D.photos.map((x,k)=>({...x,k})).sort((a,b)=>{const n=v=>{const[y,m]=v.split('.');return +y*100+(+m||0)};return n(b.y)-n(a.y)||b.k-a.k});
+const $=id=>document.getElementById(id);
+const row=(x,i)=>`<li><button data-i="${i}"><span class="y">${x.y}</span><span class="tt">${x.t}</span><span class="pl">${x.p}</span></button></li>`;
+$('wordsIdx').innerHTML=words.map((x,i)=>x.g===false?'':row(x,i)).join('');
+const lines=D.lines||[];
+if(lines.length){$('lines').innerHTML=lines.slice().reverse().map(x=>`<li><span class="y">${x.y}</span><span class="q">${x.t}</span><span class="pl">${x.p}</span></li>`).join('')}
+const cats=[['all','全部'],['art','创作'],['day','日常']].filter(([f])=>f==='all'||photos.some(x=>x.g!==false&&x.f===f));
+$('filt').insertAdjacentHTML('beforeend',cats.length>2?cats.map(([f,l],k)=>`<button data-f="${f}" aria-pressed="${k===0}">${l}</button>`).join(''):'');
+let shown=[],gshown=[],cur=0;
+function grid(f){gshown=shown=photos.map((x,i)=>i).filter(i=>photos[i].g!==false&&(f==='all'||photos[i].f===f)).sort((a,b)=>(photos[a].o??99)-(photos[b].o??99));$('grid').innerHTML=shown.map(i=>{const x=photos[i];return `<button class="ph" data-i="${i}"><img class="im" src="${x.src}" alt="${x.t}" loading="lazy" style="aspect-ratio:${x.r}"><span class="cap">${x.t}, ${x.y}</span></button>`}).join('')}
+grid('all');
+$('filt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('filt').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b));grid(b.dataset.f)});
+const ov=$('ov');
+function openOv(html,isPhoto){$('ovB').innerHTML=html;$('pv').style.display=$('nx').style.display=isPhoto?'':'none';ov.classList.add('on');ov.scrollTop=0;document.body.style.overflow='hidden';$('cl').focus()}
+let galId=null,fromGal=false;
+function closeOv(){if(fromGal&&galId){fromGal=false;gallery(galId);return}galId=null;$('ovL').textContent='Ran';ov.classList.remove('on');document.body.style.overflow=''}
+function photo(n){cur=(n+shown.length)%shown.length;const x=photos[shown[cur]];openOv(`<div class="view"><img class="im" src="${x.src}" alt="${x.t}"><p class="cap"><span>${x.t}</span><span class="g">${x.y}</span><span class="g">${cur+1} / ${shown.length}</span></p></div>`,true)}
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.ph');if(b){shown=gshown;photo(shown.indexOf(+b.dataset.i))}});
+function text(x){openOv(`<article class="read"><h1>${x.t}</h1><p class="m">${x.p}, ${x.y}</p>${x.b.map(p=>`<p>${p}</p>`).join('')}${x.img?`<img src="${x.img.src}" alt="${x.t}">`:''}</article>`,false)}
+$('wordsIdx').addEventListener('click',e=>{const b=e.target.closest('button');if(b)text(words[+b.dataset.i])});
+$('cl').addEventListener('click',closeOv);
+$('pv').addEventListener('click',()=>photo(cur-1));
+$('nx').addEventListener('click',()=>photo(cur+1));
+/* map */
+const L=D.locs,mapEl=$('map'),svgEl=$('msvg'),side=$('side');
+const hh=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');hh();addEventListener('resize',hh);
+const here=id=>({w:words.map((x,i)=>({x,i})).filter(o=>o.x.l===id),p:photos.map((x,i)=>({x,i})).filter(o=>o.x.l===id).sort((a,b)=>a.x.k-b.x.k),q:lines.filter(x=>x.l===id)});
+let M=null;
+async function initMap(){
+  if(M)return;if(!window.d3||!window.topojson){$('hint').textContent='地图加载失败，请刷新再试。';return}
+  M={};const W=()=>svgEl.clientWidth,H=()=>svgEl.clientHeight;
+  let world;try{world=await (await fetch('world.json')).json()}catch(e){$('hint').textContent='地图加载失败，请刷新再试。';return}
+  const geoms=world.objects.countries.geometries.filter(g=>g.id!=='010');
+  const obj={type:'GeometryCollection',geometries:geoms};
+  M.proj=d3.geoNaturalEarth1();const path=d3.geoPath(M.proj);
+  const mesh=topojson.mesh(world,obj);
+  const svg=d3.select(svgEl),g=d3.select('#mg');
+  const ids=Object.keys(L).filter(id=>{const h=here(id);return h.w.length+h.p.length+h.q.length});
+  const dots=d3.select('#dots').selectAll('g').data(ids).join('g').attr('class','dot').attr('tabindex',0).attr('role','button').attr('aria-label',id=>L[id].n)
+    .html(id=>`<circle class="h" r="22"></circle><circle class="c" r="2.5"></circle><text x="9" y="4"></text>`);
+  dots.select('text').text(id=>L[id].n);
+  let T=d3.zoomIdentity;
+  const place=()=>dots.attr('transform',id=>{const[x,y]=M.proj(L[id].c);return `translate(${T.applyX(x)},${T.applyY(y)})`});
+  M.zoom=d3.zoom().clickDistance(8).tapDistance(12).scaleExtent([1,60]).on('zoom',e=>{T=e.transform;g.attr('transform',T);place();mapEl.classList.toggle('near',T.k>4)});
+  svg.call(M.zoom).on('dblclick.zoom',null);
+  M.fit=()=>{M.proj.fitExtent([[16,16],[W()-16,H()-16]],{type:'Sphere'});d3.select('#borders').attr('d',path(mesh));M.zoom.translateExtent([[-W()*.5,-H()*.5],[W()*1.5,H()*1.5]]);place()};
+  M.fit();new ResizeObserver(()=>{M.fit()}).observe(svgEl);
+  const land=id=>{dots.classed('on',d=>d===id);const[x,y]=M.proj(L[id].c),wide=W()>700,cx=wide?(W()-Math.min(380,W()))/2:W()/2,cy=wide?H()/2:H()*.24;
+    svg.transition().duration(matchMedia('(prefers-reduced-motion: reduce)').matches?0:2200).call(M.zoom.transform,d3.zoomIdentity.translate(cx,cy).scale(18).translate(-x,-y));openSide(id)};
+  dots.on('click',(e,id)=>{e.stopPropagation();if(side.dataset.l===id&&!side.hidden)gallery(id);else land(id)}).on('keydown',(e,id)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();land(id)}});
+  M.home=()=>{dots.classed('on',false);side.hidden=true;svg.transition().duration(1400).call(M.zoom.transform,d3.zoomIdentity)};
+}
+function openSide(id){const h=here(id),l=L[id];
+  const ys=[...new Set([...h.w,...h.p].map(o=>o.x.y.split('.')[0]).concat(h.q.map(x=>x.y.split('.')[0])).filter(Boolean))].sort().join(', ');
+  const cnt=[h.w.length?h.w.length+' 篇':'',h.p.length?h.p.length+' 张':''].filter(Boolean).join(' · ');
+  $('sideB').innerHTML=`<button class="ttl" data-g="1"><span>${l.n}</span><span class="ar" aria-hidden="true">→</span></button><p class="e">${l.e}${ys?', '+ys:''}<br>${cnt}</p>`+(h.w.length?`<p class="g" style="margin:0 0 8px">写下的</p><ul>${h.w.map(o=>`<li><button data-w="${o.i}"><span>${o.x.t}</span><span class="g">${o.x.y}</span></button></li>`).join('')}</ul>`:'')
+   +(h.q.length?`<p class="g" style="margin:0 0 8px">一两句</p><ul class="ln">${h.q.map(x=>`<li>${x.t}</li>`).join('')}</ul>`:'')
+   +(h.p.length?`<p class="g" style="margin:0 0 8px">看见的</p><div class="th">${h.p.map((o,k)=>{const sb=o.x.s||'',prev=k?(h.p[k-1].x.s||''):'';return (sb&&sb!==prev?`<p class="sub">${sb}</p>`:'')+`<button data-p="${o.i}"><img src="${o.x.src}" alt="${o.x.t}" loading="lazy"><span>${o.x.t}</span></button>`}).join('')}</div>`:'');
+  side.hidden=false;side.scrollTop=0;side.dataset.l=id}
+$('sideB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){gallery(side.dataset.l);return}if(b.dataset.w)text(words[+b.dataset.w]);else{shown=here(side.dataset.l).p.map(o=>o.i);photo(shown.indexOf(+b.dataset.p))}});
+$('sx').addEventListener('click',()=>M&&M.home());
+$('back').addEventListener('click',()=>M&&M.home());
+function gallery(id){const h=here(id),l=L[id];galId=id;fromGal=false;
+  let lastS=null;
+  const ph=h.p.map(o=>{const sb=o.x.s||'';const head=sb!==lastS&&sb?`<p class="sub" style="grid-column:1/-1">${sb}</p>`:'';lastS=sb;return head+`<button class="ph" data-gp="${o.i}"><img class="im" src="${o.x.src}" alt="${o.x.t}" loading="lazy"><span class="cap">${o.x.t}, ${o.x.y}</span></button>`}).join('');
+  openOv(`<div class="pg" style="max-width:1240px;margin:6vh auto 16vh"><h1>${l.n}</h1><p class="m">${l.e}</p>`
+   +(h.w.length?`<p class="lab g">写下的</p><ul class="idx">${h.w.map(o=>`<li><button data-gw="${o.i}"><span class="y">${o.x.y}</span><span class="tt">${o.x.t}</span><span class="pl">${o.x.p}</span></button></li>`).join('')}</ul>`:'')
+   +(h.q.length?`<p class="lab g">一两句</p><ul class="lines">${h.q.map(x=>`<li><span class="y">${x.y}</span><span class="q">${x.t}</span><span class="pl"></span></li>`).join('')}</ul>`:'')
+   +(h.p.length?`<p class="lab g">看见的</p><div class="grid">${ph}</div>`:'')+`</div>`,false);}
+$('ovB').addEventListener('click',e=>{if(!galId)return;const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.gp){shown=here(galId).p.map(o=>o.i);fromGal=true;photo(shown.indexOf(+b.dataset.gp))}
+  else if(b.dataset.gw){fromGal=true;text(words[+b.dataset.gw])}});
+function route(){const h=location.hash.slice(1);const m=h==='map';document.body.classList.toggle('m',m);if(m){hh();initMap()}else if(h&&$(h))$(h).scrollIntoView()}
+addEventListener('hashchange',route);route();
+document.addEventListener('keydown',e=>{if(!ov.classList.contains('on'))return;if(e.key==='Escape')closeOv();if($('pv').style.display!=='none'){if(e.key==='ArrowLeft')photo(cur-1);if(e.key==='ArrowRight')photo(cur+1)}});
+}
+</script>
+</body>
+</html>
