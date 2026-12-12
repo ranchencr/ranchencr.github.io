@@ -34,11 +34,13 @@ header nav{display:flex;gap:22px;flex-wrap:wrap}
 #walk .gr,#walk .gr *{stroke:var(--grey)}
 #walk .pr,#me{transition:opacity 1s}
 #walk .fp{stroke:var(--grey);animation:fp 10s linear forwards}
-#walk .pp{animation:pp 2.5s ease-out forwards}
+#walk .pp{animation:pp 1.7s ease-out forwards}
+#walk .hf{fill:var(--ink)}
+#walk path.far{stroke:#b4b4b4}
 #walk .fly{animation:fly 7s linear forwards}
 #walk .drift{animation:drift 9s linear forwards}
 @keyframes fp{from{opacity:.55}to{opacity:0}}
-@keyframes pp{0%{opacity:0;transform:translateY(2px)}20%{opacity:1}75%{opacity:1}100%{opacity:0;transform:translateY(-9px)}}
+@keyframes pp{0%{opacity:0;transform:translateY(1px)}15%{opacity:1}60%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
 @keyframes fly{to{transform:translateX(70px)}}
 #walk .plane{animation:plane 6s linear forwards}
 @keyframes plane{to{transform:translate(150px,-30px)}}
@@ -128,7 +130,7 @@ body.m main,body.m footer{display:none}
 
 <main class="pad" id="top">
   <p class="intro">生活的漫游者。<br><span class="g">我去过的，我见过的，我与之交谈过的。</span></p>
-  <svg id="walk" aria-hidden="true"><g id="pr"></g><g id="fps"></g><g id="me"><path/><circle r="3"/></g><g id="pp"></g></svg>
+  <svg id="walk" aria-hidden="true"><g id="pr"></g><g id="fps"></g><g id="me"><path/><path class="far"/><circle r="3"/></g><g id="pp"></g></svg>
 
   <section id="words"><p class="lab">写下的</p><ul class="idx" id="wordsIdx"></ul><div id="linesWrap"><p class="lab" style="margin-top:64px">一两句</p><ul class="lines" id="lines"></ul></div></section>
 
@@ -281,9 +283,9 @@ P.lie=[0,-1.5708,0,1.45,1.5,1.6,1.55,1.5708,1.5708,1.52,1.6,3];
 const wk=p=>{const s=Math.sin(p),c=Math.cos(p);return[0,.06,.08,-.3*s,-.3*s+.35,.3*s,.3*s+.35,.36*s,.36*s-.5*Math.max(0,c),-.36*s,-.36*s-.5*Math.max(0,-c),0]};
 const lerp=(a,b,e)=>a.map((v,i)=>v+(b[i]-v)*e),ez=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
 let W=sv.clientWidth||800;
-const fig=(g,dir,x,k=1)=>({g,B:g.querySelector('path'),H:g.querySelector('circle'),dir,x,k,q:P.stand.slice(),from:P.stand,tgt:()=>P.stand,t0:0,dur:1,walking:false,run:false,wa:0,ph:0,sp:7,hx:0,hy:0});
+const fig=(g,dir,x,k=1)=>({g,B:g.querySelector('path'),B2:g.querySelector('.far'),H:g.querySelector('circle'),dir,x,k,q:P.stand.slice(),from:P.stand,tgt:()=>P.stand,t0:0,dur:1,walking:false,run:false,wa:0,ph:0,sp:7,hx:0,hy:0});
 const me=fig($('me'),1,40+Math.random()*Math.max(1,W*.25)),figs=[me];
-const ME=$('me');function newFig(dir,x,k=1){const g=mk('g',{class:'pr'},sv);sv.insertBefore(g,ME);mk('path',{},g);mk('circle',{r:3*k},g);g.style.opacity=0;const f=fig(g,dir,x,k);f.q=P.stand.slice();figs.push(f);render(f);requestAnimationFrame(()=>requestAnimationFrame(()=>g.style.opacity=1));return f}
+const ME=$('me');function newFig(dir,x,k=1){const g=mk('g',{class:'pr'},sv);sv.insertBefore(g,ME);mk('path',{},g);mk('path',{class:'far'},g);mk('circle',{r:3*k},g);g.style.opacity=0;const f=fig(g,dir,x,k);f.q=P.stand.slice();figs.push(f);render(f);requestAnimationFrame(()=>requestAnimationFrame(()=>g.style.opacity=1));return f}
 function drop(f,ms=0){setTimeout(()=>{f.g.style.opacity=0;setTimeout(()=>{f.g.remove();const i=figs.indexOf(f);if(i>0)figs.splice(i,1)},1200)},ms)}
 const wave=f=>()=>{const w=Math.sin(performance.now()/170)*.3;return[0,0,.05,2.6+w,2.9+w,-.08,.12,.04,.04,-.04,-.04,0]};
 const go=(f,t,d)=>{f.from=f.q;f.tgt=t;f.t0=performance.now();f.dur=d};
@@ -294,16 +296,16 @@ function render(f){const[si,t,h,a1,b1,a2,b2,c1,d1,c2,d2,ly]=f.q,d=f.dir;
  const k1=V(c1,LT),f1=V(d1,LS),k2=V(c2,LT),f2=V(d2,LS),dp=Math.max(k1[1]+f1[1],k2[1]+f2[1]),K=f.k,hy=-dp+(dp-10)*si-ly;
  const A=(p,v)=>[p[0]+v[0],p[1]+v[1]],F=p=>(f.x+d*K*p[0]).toFixed(1)+' '+(G+K*(hy+p[1])).toFixed(1),o=[0,0];
  const n=[T*Math.sin(t),-T*Math.cos(t)],s=sh(t),hc=hd(t,h),K1=k1,K2=k2,E1=A(s,V(a1,U)),E2=A(s,V(a2,U));
- f.B.setAttribute('d',`M${F(o)}L${F(n)}M${F(A(K2,f2))}L${F(K2)}L${F(o)}L${F(K1)}L${F(A(K1,f1))}M${F(A(E2,V(b2,L)))}L${F(E2)}L${F(s)}L${F(E1)}L${F(A(E1,V(b1,L)))}`);
+ f.B.setAttribute('d',`M${F(o)}L${F(n)}M${F(o)}L${F(K1)}L${F(A(K1,f1))}M${F(s)}L${F(E1)}L${F(A(E1,V(b1,L)))}`);f.B2.setAttribute('d',`M${F(o)}L${F(K2)}L${F(A(K2,f2))}M${F(s)}L${F(E2)}L${F(A(E2,V(b2,L)))}`);
  f.hx=f.x+d*K*hc[0];f.hy=G+K*(hy+hc[1]);f.H.setAttribute('cx',f.hx.toFixed(1));f.H.setAttribute('cy',f.hy.toFixed(1));const hn=A(E1,V(b1,L));f.hand=[f.x+d*K*hn[0],G+K*(hy+hn[1])]}
 // 道具
 const prop=(tag,at,cls)=>{const e=mk(tag,at);e.setAttribute('class','pr '+(cls||''));e.style.opacity=0;requestAnimationFrame(()=>requestAnimationFrame(()=>e.style.opacity=1));return e};
 const gone=(e,ms=0)=>setTimeout(()=>{e.style.opacity=0;setTimeout(()=>e.remove(),1200)},ms);
-const HEART='M0 1.6C0-.4-3-.6-3 1.6C-3 3.4 0 4.6 0 5.8C0 4.6 3 3.4 3 1.6C3-.6 0-.4 0 1.6Z';
+const HEART='M0 5.6C-.8 4.9-4 3-4 .6A2.1 2.1 0 0 1 0-.6A2.1 2.1 0 0 1 4 .6C4 3 .8 4.9 0 5.6Z';
 function pop(what,x,y,big){const g=mk('g',{transform:`translate(${x.toFixed(1)} ${y.toFixed(1)})`},PP),i=mk('g',{class:'pp'},g);
- if(what==='heart')mk('path',{d:HEART,transform:big?'scale(1.2)':''},i);else{const t=mk('text',{'text-anchor':'middle','font-size':big||9},i);t.textContent=what}
- setTimeout(()=>g.remove(),2600)}
-const mood=()=>pop(pick(['heart','heart','…','…','~','!','♪','?']),me.hx+5,me.hy-7);
+ if(what==='heart')mk('path',{d:HEART,class:'hf',transform:big?'scale(1.2)':''},i);else if(what==='…')[-2.6,0,2.6].forEach(cx=>mk('circle',{cx,cy:2,r:.55,class:'hf'},i));else if(what==='~')mk('path',{d:'M-3 2q1.5-1.6 3 0t3 0'},i);else{const t=mk('text',{'text-anchor':'middle','font-size':big||9},i);t.textContent=what}
+ setTimeout(()=>g.remove(),1800)}
+const mood=()=>pop(pick(['heart','heart','heart','…','~']),me.hx+5,me.hy-7);
 function bubble(f,txt){const g=mk('g',{class:'pr'},PP),t=mk('text',{'font-size':8,'text-anchor':'middle',x:f.hx+f.dir*9,y:f.hy-10},g);t.textContent=txt;
  let w=8;try{w=t.getComputedTextLength()}catch(e){}const bx=f.hx+f.dir*9-w/2-3;
  mk('rect',{x:bx.toFixed(1),y:(f.hy-18).toFixed(1),width:(w+6).toFixed(1),height:11,rx:3},g).parentNode.insertBefore(g.lastChild,t);
@@ -319,13 +321,13 @@ const S={
  async ground(){const fs=[];for(let i=0;i<3;i++){const fx=me.x+6+i*4.5+R(-1,1),hh=R(5,8);fs.push(prop('path',{d:`M${fx.toFixed(1)} ${G}v-${hh.toFixed(1)}m-1.8 -2.2v1.6q1.8 2.4 3.6 0v-1.6l-.9 .8l-.9 -.8l-.9 .8z`}))}
   await pose('ground',1000);await wait(1700);await pose('stand',800);if(Math.random()<.5)pop('heart',me.hx+5,me.hy-7);fs.forEach(e=>gone(e,7000))},
  async bridge(){const bx=me.x,g=prop('path',{d:`M${bx-34} ${G}Q${bx} ${G-16} ${bx+34} ${G}M${bx-38} ${G-10}H${bx+38}M${bx-12} ${G-1.5}q2 -1.6 4 0t4 0M${bx+3} ${G-1}q2 -1.6 4 0t4 0`},'gr');
-  await pose('bridge',1600);await wait(2500);if(Math.random()<.6)pop(pick(['♪','~','heart']),me.hx+5,me.hy-7);await wait(3500);await pose('stand',1200);gone(g)},
+  await pose('bridge',1600);await wait(2500);if(Math.random()<.6)pop(pick(['~','heart']),me.hx+5,me.hy-7);await wait(3500);await pose('stand',1200);gone(g)},
  async talk(){if(me.x>W-110)return S.think();const you=newFig(-1,me.x+70,R(.9,1.08));you.sp=9;walk(you,true);
   while(you.x>me.x+17)await wait(100);walk(you,false);await wait(800);
-  const words=[['hi','hej'],['你好','你好呀'],['ciao','…'],['这附近有好吃的吗','?'],['今天天气真好','嗯'],['hola','♪'],['…','哈哈']];
-  const w=pick(words);for(let i=0;i<3;i++){bubble(i%2?you:me,i<2?w[i]:pick(['哈哈','heart','…','!']).replace('heart','♡'));await wait(1700)}
+  const words=[['hi','hej'],['你好','你好呀'],['ciao','ciao'],['这附近有好吃的吗','有！'],['今天天气真好','嗯'],['hola','hola'],['请问地铁站怎么走','前面左转']];
+  const w=pick(words);for(let i=0;i<3;i++){bubble(i%2?you:me,i<2?w[i]:pick(['哈哈','好的','谢谢！','再见']));await wait(1700)}
   if(Math.random()<.5)pop('heart',me.hx+3,me.hy-8);walk(you,true);drop(you,3500);await wait(600)},
- async friend(){const fr=newFig(1,me.x-16,R(.92,1.05));walk(fr,true);walk(me,true);await wait(2500);bubble(fr,pick(['哈哈','走吧','你看','♪']));await wait(2200);bubble(me,pick(['嗯！','哈哈','好呀','♡']));await wait(2600);
+ async friend(){const fr=newFig(1,me.x-16,R(.92,1.05));walk(fr,true);walk(me,true);await wait(2500);bubble(fr,pick(['哈哈','走吧','你看那边','好饿']));await wait(2200);bubble(me,pick(['嗯！','哈哈','好呀','走']));await wait(2600);
   if(Math.random()<.5)pop('heart',me.hx-6,me.hy-9);await wait(1500);walk(fr,false);walk(me,false);await wait(700);go(fr,wave(fr),600);await wait(1800);drop(fr);await wait(500)},
  async airport(){if(me.x<70)return S.photo();const fam=[[1.12,-22],[1,-33],[.84,-43]].map(([k,dx])=>newFig(1,me.x+dx,k));
   const sign=prop('g',{},'gr');mk('path',{d:`M${me.x-60} ${G}V${G-40}M${me.x-68} ${G-46}h16v6h-16z`},sign);mk('path',{d:`M${me.x-63} ${G-43}h6m-3 -2l3 2l-3 2`},sign);
@@ -333,31 +335,41 @@ const S={
   me.dir=1;walk(me,true);await wait(2400);fam.forEach((f,i)=>drop(f,800+i*300));gone(sign,1500);
   const pl=prop('g',{transform:`translate(${me.x-80} ${G-34})`});const i=mk('g',{class:'plane'},pl);mk('path',{d:'M0 0l12 -2.5q2 -.4 2 .6t-2 1.2l-12 2.2zM5 -.8l-2 -4h1.6l4 3.6M5 1l-1.6 3h1.6l3 -3.2'},i);gone(pl,6500);await wait(1000)},
  async family(){const fam=[[1.12,-16],[1,-28],[.84,-39]].map(([k,dx])=>newFig(1,me.x+dx,k));walk(me,true);fam.forEach(f=>walk(f,true));
-  await wait(2500);pop(pick(['♪','heart']),fam[2].hx+3,fam[2].hy-7);await wait(2500);bubble(fam[1],pick(['慢点','饿不饿','拍张照']));await wait(2200);pop('heart',me.hx+4,me.hy-8);await wait(2000);
+  await wait(2500);pop('heart',fam[2].hx+3,fam[2].hy-7);await wait(2500);bubble(fam[1],pick(['慢点','饿不饿','拍张照']));await wait(2200);pop('heart',me.hx+4,me.hy-8);await wait(2000);
   fam.forEach((f,i)=>{f.sp=6-i*.6;drop(f,1500+i*500)});await wait(1500)},
  async sleep(){await pose('sitg',1200);await pose('lie',1400);for(let i=0;i<4;i++){pop('z',me.hx+3+i*2,me.hy-4-i*2,7+i);await wait(1000)}await wait(800);await pose('sitg',1300);await pose('stand',1100)},
  async think(){await pose('think',1100);const x=me.hx+13,y=me.hy-15,g=prop('g',{});
   mk('circle',{cx:me.hx+4,cy:me.hy-5,r:.9},g);mk('circle',{cx:me.hx+6.5,cy:me.hy-8,r:1.5},g);mk('ellipse',{cx:x,cy:y,rx:9,ry:6},g);
-  const c=pick(['heart','?','…','♪','☼','路','山','面']);if(c==='heart')mk('path',{d:HEART,transform:`translate(${x} ${y-3}) scale(.8)`},g);else{const t=mk('text',{x,y:y+3,'text-anchor':'middle','font-size':8},g);t.textContent=c}
+  const c=pick(['heart','sun','hill','bowl','star','moon']),gi=mk('g',{transform:`translate(${x} ${y})`},g);
+  if(c==='heart')mk('path',{d:HEART,class:'hf',transform:'translate(0 -2.4) scale(.75)'},gi);
+  else if(c==='sun'){mk('circle',{r:1.8},gi);mk('path',{d:'M0-3.6v-1M0 3.6v1M-3.6 0h-1M3.6 0h1M-2.6-2.6l-.7-.7M2.6 2.6l.7 .7M2.6-2.6l.7-.7M-2.6 2.6l-.7 .7'},gi)}
+  else if(c==='hill')mk('path',{d:'M-5.5 3L-1.5-2.5L.5 0L2-1.8L5.5 3'},gi);
+  else if(c==='bowl')mk('path',{d:'M-4 0h8a4 3.5 0 0 1 -8 0M-1.5-1.2q-1-1.4 0-2.8M1.5-1.2q-1-1.4 0-2.8'},gi);
+  else if(c==='star')mk('path',{d:'M0-3.4L1 -1L3.4-.9L1.5 .7L2.1 3.1L0 1.8L-2.1 3.1L-1.5 .7L-3.4-.9L-1-1Z'},gi);
+  else mk('path',{d:'M1-3.2a3.4 3.4 0 1 0 2.4 5.6a3 3 0 0 1 -2.4-5.6Z'},gi);
   await wait(3500);gone(g);await pose('stand',900)},
  async subway(){if(me.x>W-260)return S.listen();const tr=prop('g',{transform:`translate(${me.x-170} 0)`}),rl=prop('path',{d:`M${me.x-200} ${G+1}H${me.x+360}`},'gr');
   mk('rect',{x:-40,y:G-27,width:80,height:22,rx:4},tr);for(const wx of[-34,-21,12,25])mk('rect',{x:wx,y:G-23,width:9,height:7,rx:1},tr);mk('rect',{x:-5,y:G-24,width:10,height:19},tr);mk('path',{d:`M0 ${G-24}V${G-5}`},tr);for(const cx of[-28,-19,19,28])mk('circle',{cx,cy:G-3,r:2},tr);
   const slide=(a,b,ms)=>new Promise(r=>{const t0=performance.now();const f=now=>{const e=ez(Math.min(1,(now-t0)/ms));tr.setAttribute('transform',`translate(${(a+(b-a)*e).toFixed(1)} 0)`);e<1?requestAnimationFrame(f):r()};requestAnimationFrame(f)});
   const x0=me.x;await slide(x0-170,x0,2600);await wait(500);me.g.style.opacity=0;await wait(1200);await slide(x0,x0+160,3200);me.x=x0+160;render(me);await wait(400);me.g.style.opacity=1;await wait(1000);
-  if(Math.random()<.5)pop(pick(['♪','heart','!']),me.hx+5,me.hy-7);slide(x0+160,x0+420,3000);gone(tr,1600);gone(rl,2200);await wait(600)},
- async listen(){await pose('listen',1000);for(let i=0;i<2;i++){await wait(900);pop(pick(['♪','♫']),me.hx-6-i*3,me.hy-4)}await wait(1600);await pose('stand',900)},
+  if(Math.random()<.5)pop('heart',me.hx+5,me.hy-7);slide(x0+160,x0+420,3000);gone(tr,1600);gone(rl,2200);await wait(600)},
+ async listen(){await pose('listen',1000);const g=prop('path',{d:`M${me.hx-6} ${me.hy-2.5}q-1.2 2.5 0 5M${me.hx-9} ${me.hy-4}q-2 4 0 8M${me.hx-12} ${me.hy-5.5}q-2.8 5.5 0 11`},'gr');await wait(3400);gone(g);await pose('stand',900)},
  async photo(){await pose('photo',1100);const g=prop('g',{}),hx=me.hx;mk('rect',{x:hx+3.5,y:me.hy-2.2,width:5,height:3.6,rx:.6},g);
   const fl=mk('path',{d:`M${hx+10} ${me.hy-3}l2 -2M${hx+10.5} ${me.hy-.4}h2.6M${hx+10} ${me.hy+2}l2 2`,opacity:0},g);await wait(900);
   for(let i=0;i<2;i++){fl.setAttribute('opacity',1);await wait(160);fl.setAttribute('opacity',0);await wait(500)}await wait(600);gone(g);await pose('stand',900);if(Math.random()<.5)pop('heart',me.hx+5,me.hy-7)},
  async mountains(){const m=me.x+40,g=prop('path',{d:`M${m} ${G}L${m+22} ${G-18}L${m+30} ${G-12}L${m+48} ${G-30}L${m+60} ${G-19}L${m+70} ${G-24}L${m+96} ${G}M${m+44} ${G-26}l4 2l3 -2`},'gr');
   await pose('look',1100);await wait(3400);await pose('stand',900);gone(g,4000)},
- async write(){await pose('sitg',1400);const g=prop('g',{}),[x,y]=me.hand;mk('rect',{x:x-3.5,y:y-1.5,width:6,height:4,rx:.5},g);await wait(1500);pop(pick(['…','heart','✎','~']),me.hx+5,me.hy-7);await wait(2500);gone(g);await pose('stand',1300)},
+ async write(){await pose('sitg',1400);const g=prop('g',{}),[x,y]=me.hand;mk('rect',{x:x-3.5,y:y-1.5,width:6,height:4,rx:.5},g);await wait(1500);pop(pick(['…','heart','~']),me.hx+5,me.hy-7);await wait(2500);gone(g);await pose('stand',1300)},
+ async rest(){P.rest=[0,-.08,.1,...ik(sh(-.08),[5.6,-3.6],-1),...ik(sh(-.08),[-4.5,3],1),2.1,-.3,2,-.22,0];P.restUp=P.rest.slice();P.restUp[2]=-.45;P.restSide=P.rest.slice();P.restSide[2]=.45;
+  await pose('rest',1500);const n=2+(Math.random()*3|0);for(let i=0;i<n;i++){await wait(R(2500,4500));await pose(pick(['restUp','restSide','rest']),1400);if(Math.random()<.3)pop(pick(['heart','~','…']),me.hx+5,me.hy-7)}
+  await wait(R(1500,3000));await pose('stand',1400)},
+ async rest2(){return S.rest()},
  async torii(){const gx=me.x+30,g=prop('path',{d:`M${gx-8} ${G}V${G-21}M${gx+8} ${G}V${G-21}M${gx-14} ${G-24}Q${gx} ${G-21} ${gx+14} ${G-24}M${gx-11} ${G-18}H${gx+11}M${gx} ${G-21.5}v3.5`});
   await pose('look',1100);await wait(2600);await pose('stand',800);gone(g,9000)}
 };
 let bag=[];const next=()=>{if(!bag.length){bag=Object.keys(S);for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}return bag.shift()};
-async function life(){await wait(1500);for(;;){if(Math.random()<.22){walk(me,true,true);await wait(R(1800,3200));}walk(me,true);const d=R(4500,8500);if(Math.random()<.35){await wait(d*R(.3,.6));mood();await wait(d*.4)}else await wait(d);
-  if(me.x<40||me.x>W-90)continue;walk(me,false);await wait(700);try{await S[next()]()}catch(e){}me.g.style.opacity=1;me.dir=1}}
+async function life(){await wait(1500);for(;;){walk(me,true);const d=R(4500,8500);if(Math.random()<.35){await wait(d*R(.3,.6));mood();await wait(d*.4)}else await wait(d);
+  if(me.x<40||me.x>W-90)continue;walk(me,false);[...PR.children].forEach(e=>{e.style.opacity=0;setTimeout(()=>e.remove(),1000)});await wait(900);try{await S[next()]()}catch(e){}me.g.style.opacity=1;me.dir=1}}
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){render(me);return}
 let last=0;function loop(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;W=sv.clientWidth||W;
  for(const f of figs.slice()){f.wa+=((f.walking?1:0)-f.wa)*Math.min(1,dt*2.2);const v=(f.run?20:f.sp)*f.wa;f.x+=f.dir*v*dt;f.ph+=v*dt*(f.run?.42:.6);
