@@ -313,8 +313,8 @@ P.sky=[0,-.12,-.75,-.12,-.05,-.2,-.1,.06,.06,-.06,-.06,0];
 {let t=.16,b=ik(sh(t),[-2.5,-1],-1);P.ground=[0,t,.75,...b,...b,.03,.03,-.03,-.03,0]}
 P.bridge=[1,.04,.12,...ik(sh(.04),[-3.5,0],-1),...ik(sh(.04),[-4.5,0],-1),1.5,.02,1.45,-.08,0];
 P.lie=[0,-1.5708,0,1.45,1.5,1.6,1.55,1.5708,1.5708,1.52,1.6,3];
-{let t=.25;P.sitg=[0,t,.4,...ik(sh(t),[7,-3],-1),...ik(sh(t),[6.4,-2.4],-1),1.45,1.6,1.4,1.62,0]}
-P.rest=[0,-.12,.1,...ik(sh(-.12),[5.4,-3.9],-1),...ik(sh(-.12),[-4.5,.6],1),2.1,.9,1.95,1.05,0];P.restUp=P.rest.slice();P.restUp[2]=-.45;P.restSide=P.rest.slice();P.restSide[2]=.45;P.crouch=[0,.38,.25,...ik(sh(.38),[5.5,1],-1),...ik(sh(.38),[4.5,2],-1),1.3,-.5,1.2,-.55,0];
+{let t=.25;P.sitg=[0,t,.4,...ik(sh(t),[7,-3],-1),...ik(sh(t),[6.4,-2.4],-1),1.92,1.22,1.85,1.29,0]}
+P.rest=[0,-.12,.1,...ik(sh(-.12),[5.4,-3.9],-1),...ik(sh(-.12),[-4.5,.6],1),1.98,1.16,1.88,1.26,0];P.restUp=P.rest.slice();P.restUp[2]=-.45;P.restSide=P.rest.slice();P.restSide[2]=.45;P.crouch=[0,.38,.25,...ik(sh(.38),[5.5,1],-1),...ik(sh(.38),[4.5,2],-1),1.3,-.5,1.2,-.55,0];
 const wk=p=>{const s=Math.sin(p),c=Math.cos(p);return[0,.06,.08,-.3*s,-.3*s+.35,.3*s,.3*s+.35,.36*s,.36*s-.5*Math.max(0,c),-.36*s,-.36*s-.5*Math.max(0,-c),0]};
 const lerp=(a,b,e)=>a.map((v,i)=>v+(b[i]-v)*e),ez=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
 let W=sv.clientWidth||800;
@@ -416,9 +416,11 @@ const S={
  async rest(){await pose('rest',1500);const n=2+(Math.random()*3|0);for(let i=0;i<n;i++){await wait(R(2500,4500));await pose(pick(['restUp','restSide','rest']),1400);if(Math.random()<.12)pop(pick(['heart','~','…']),me.hx+5,me.hy-7)}
   await wait(R(1500,3000));await pose('stand',1400)},
  async rest2(){return S.rest()},
- async aurora(){const x=me.x,g=prop('g',{},'gr');const a=mk('g',{class:'sway'},g);for(let i=0;i<3;i++)mk('path',{d:`M${x-70} ${G-62+i*5}q20 -8 40 0t40 0t40 0t40 0`,opacity:.55-i*.15},a);
+ async aurora(){const x=me.x,g=prop('g',{},'gr'),rays=mk('path',{style:'stroke-width:.8'},g),rib=mk('path',{style:'stroke-width:.6'},g);
   for(const[dx,dy]of[[-50,-74],[-20,-78],[30,-73],[60,-77],[5,-70]])mk('circle',{cx:x+dx,cy:G+dy,r:.5,class:'hf'},g);
-  await pose('sky',1300);await wait(3800);if(Math.random()<.12)pop('heart',me.hx+5,me.hy-7);await wait(1200);await pose('stand',1000);gone(g)},
+  let sp=0,op=1;const cx=x+40,st=tick(now=>{const w=8+sp*46;let d='',r='';for(let px=cx-w;px<=cx+w;px+=2.2){const u=(px-cx)/Math.max(w,1),top=G-62+Math.sin(px/14+now/1400)*3+Math.sin(px/5-now/900)*1.2,len=(5+sp*11)*(1-u*u)*(.7+.3*Math.sin(px*1.7+now/500));
+   if(len>.5)d+=`M${px.toFixed(1)} ${top.toFixed(1)}v${len.toFixed(1)}`;r+=(r?'L':'M')+px.toFixed(1)+' '+top.toFixed(1)}rays.setAttribute('d',d);rib.setAttribute('d',r);g.style.opacity=op});
+  await pose('sky',1300);await anim(7000,e=>{sp=e});await wait(2600);if(Math.random()<.12)pop('heart',me.hx+5,me.hy-7);await anim(3000,e=>{op=1-e});await pose('stand',1000);st();gone(g)},
  async horse(){if(me.x>W-170)return S.grass();const x0=me.x,hg=prop('path',{});let ph=0;const k=1.8;
   const draw=dx=>{const x=x0+dx,X=v=>(x+v*k).toFixed(1),Y=v=>(G-v*k).toFixed(1),lg=(o,p)=>{const s=Math.sin(ph+p)*2;return`M${X(o)} ${Y(14)}L${X(o+s)} ${G}`};
    hg.setAttribute('d',`M${X(-9)} ${Y(14)}Q${X(0)} ${Y(16.5)} ${X(8)} ${Y(14.5)}L${X(11)} ${Y(21)}L${X(15.5)} ${Y(18.5)}M${X(11)} ${Y(21)}l${-k} ${-1.6*k}M${X(-9)} ${Y(14)}q${-2.5*k} ${k} ${-3*k} ${6*k}`+lg(-7,0)+lg(-5,Math.PI)+lg(5,Math.PI)+lg(7,0))};
@@ -451,7 +453,7 @@ const S={
  async grass(){const x=me.x,g=prop('path',{d:`M${x+44} ${G}V${G-7}H${x+64}V${G}M${x+42} ${G-7}Q${x+54} ${G-17} ${x+66} ${G-7}M${x+51} ${G}v-5h4v5M${x+54} ${G-13.4}v-2`+[-26,-14,16,28,78,92].map(o=>`M${x+o} ${G}l-1-2.6M${x+o} ${G}l.4-3.2M${x+o} ${G}l1.4-2.4`).join('')},'gr');await S.rest();gone(g)},
  async pottery(){await pose('sitg',1300);const [hx]=me.hand,g=prop('g',{},'',true);mk('path',{d:`M${hx-4} ${G-1}h8`},g);mk('path',{d:`M${hx-1.6} ${G-1.2}q-2.2-2.5 -.4-5.2q.3-.6 0-1.2h4q-.3 .6 0 1.2q1.8 2.7 -.4 5.2z`,style:'fill:#fff'},g);
   mk('path',{d:`M${hx-6} ${G-4}q-1 1.5 0 3M${hx+6} ${G-4}q1 1.5 0 3`,class:'gr'},g);await wait(4200);if(Math.random()<.12)pop('heart',me.hx+5,me.hy-7);await wait(1200);gone(g);await pose('stand',1300)},
- async coffee(){P.cup=[0,.25,.4,...ik(sh(.25),[6,-6],-1),...ik(sh(.25),[6.4,-2.4],-1),1.45,1.6,1.4,1.62,0];await pose('cup',1500);const[hx,hy]=me.hand,g=prop('g',{},'',true);
+ async coffee(){P.cup=[0,.25,.4,...ik(sh(.25),[6,-6],-1),...ik(sh(.25),[6.4,-2.4],-1),1.92,1.22,1.85,1.29,0];await pose('cup',1500);const[hx,hy]=me.hand,g=prop('g',{},'',true);
   mk('path',{d:`M${hx-1} ${hy-1}h3.4v2.6a1.7 1.7 0 0 1 -3.4 0zM${hx+2.4} ${hy}a.9 .9 0 0 1 0 1.8`,style:'fill:#fff'},g);const st=mk('g',{class:'steam'},g);mk('path',{d:`M${hx+.2} ${hy-2.5}q-.8-1.2 0-2.4t0-2.4M${hx+1.6} ${hy-2.5}q-.8-1.2 0-2.4`,class:'gr'},st);
   await wait(5500);if(Math.random()<.12)pop(pick(['heart','~']),me.hx+5,me.hy-7);await wait(1500);gone(g);await pose('stand',1400)},
  async sea(){if(me.x>W-170)return S.mountains();const x=me.x,g=prop('g',{},'gr');mk('path',{d:`M${x+16} ${G}q4-3 9-3H${x+170}`},g);const wv=waves(x+30,x+170,G-1.6);
@@ -516,10 +518,13 @@ const S={
   await pose('dig1',1000);for(let i=0;i<3;i++){await pose('dig2',520);if(!i)dirt.setAttribute('opacity',1);await wait(250);await pose('dig1',800)}await pose('stand',900);st();gone(hoe,0);
   const sp=prop('g',{},'',true),si=mk('path',{d:`M${x+15} ${G-.5}v-7M${x+15} ${G-4}q-3-.4-3.4-2.6q2.6-.2 3.4 2.6M${x+15} ${G-6}q2.8-.6 3.4-2.8q-2.6-.2-3.4 2.8`},sp);
   await anim(1800,k=>si.setAttribute('transform',`translate(${x+15} ${G}) scale(${(.15+.85*ez(k)).toFixed(3)}) translate(${-x-15} ${-G})`));await pose('ground',1100);await wait(1800);if(Math.random()<.12)pop('heart',me.hx+5,me.hy-8);await pose('stand',900);gone(g,5000);gone(sp,5000)},
- async monkey(){if(me.x>W-130)return S.mountains();const gx=me.x+76,g=prop('g',{});mk('path',{d:`M${gx} ${G}V${G-42}M${gx} ${G-31}Q${gx-12} ${G-34} ${gx-26} ${G-32}M${gx} ${G-37}l7-6M${gx} ${G-26}l6-4`},g);  const gl=prop('path',{d:`M${me.x+20} ${G}q12 7 26 0`},'gr');
-  const mg=mk('g',{transform:`translate(${gx-15} ${G-32.4})`},g),mi=mk('g',{},mg);mk('path',{d:'M.8 0q-1.6-3.6 0-6.4M-.8-4.6l-1.6 3M.8 0l-2.4.2M1 0q2.6 3.2 .8 6.6t1 6.4'},mi);mk('circle',{cx:-.4,cy:-8.4,r:1.9},mi);
-  await pose('look',1100);await wait(2600);await anim(700,k=>mi.setAttribute('transform',`scale(${(1-2*ez(k)).toFixed(3)} 1)`));await wait(900);pop(pick(['~','heart','…']),me.hx+5,me.hy-8);await wait(2000);
-  await anim(700,k=>mi.setAttribute('transform',`scale(${(-1+2*ez(k)).toFixed(3)} 1)`));await wait(1000);await pose('stand',900);gone(g);gone(gl)},
+ async monkey(){if(me.x>W-130)return S.mountains();const gx=me.x+76,g=prop('g',{});mk('path',{d:`M${gx} ${G}V${G-42}M${gx} ${G-31}Q${gx-12} ${G-34} ${gx-26} ${G-32}M${gx} ${G-37}l7-6M${gx} ${G-26}l6-4`},g);const gl=prop('path',{d:`M${me.x+20} ${G}q12 7 26 0`},'gr');
+  const mg=mk('g',{transform:`translate(${gx-14} ${G-32.6})`},g),mi=mk('g',{},mg);
+  mk('path',{d:'M1.6-.8q3.6 1 3 5.6q-.4 3 1.8 3.8'},mi);mk('path',{d:'M-2.4 0q-1.2-4.4.8-6.6q1.6-1.2 3.2 0q2 2.2.8 6.6z',style:'fill:#fff'},mi);mk('path',{d:'M-1.8 0l-.8 2.6M1.6 0l.8 2.6M-1.6-5l-2 4.6'},mi);
+  mk('circle',{cx:-3.6,cy:-9.4,r:1,style:'fill:#fff'},mi);mk('circle',{cx:2.6,cy:-9.4,r:1,style:'fill:#fff'},mi);mk('circle',{cx:-.5,cy:-9.4,r:2.7,style:'fill:#fff'},mi);
+  const fc=mk('g',{},mi);mk('path',{d:'M-2.4-9.2q0-1.6 1.9-1.6t1.9 1.6q0 1.8-1.9 1.8t-1.9-1.8z'},fc);mk('path',{d:'M-1.3-9.4h.4M.1-9.4h.4',style:'stroke-width:.7'},fc);
+  await pose('look',1100);await wait(2600);await anim(700,k=>mi.setAttribute('transform',`scale(${(1-2*ez(k)).toFixed(3)} 1)`));fc.style.opacity=0;await wait(900);pop(pick(['~','heart','…']),me.hx+5,me.hy-8);await wait(2000);
+  await anim(700,k=>mi.setAttribute('transform',`scale(${(-1+2*ez(k)).toFixed(3)} 1)`));fc.style.opacity=1;await wait(1000);await pose('stand',900);gone(g);gone(gl)},
  async deer(){if(me.x>W-120)return S.ground();const x0=me.x+66,dg=prop('path',{}),k=1.25;let ph=0,bw=0,dx=0;
   const draw=()=>{const x=x0+dx,X=v=>x-v*k,Y=v=>G-v*k,p=(a,b)=>`${X(a).toFixed(1)} ${Y(b).toFixed(1)}`,lg=(o,q)=>{const s=Math.sin(ph+q)*1.5;return`M${p(o,11)}L${p(o+s,0)}`};
    const nx=8.6+2.4*bw,ny=17.6-6*bw,hx=nx+3-.6*bw,hy=ny-1.2-2.8*bw;
@@ -535,9 +540,10 @@ const S={
   P.reach=[0,.05,.25,...ik(sh(.05),[8,-5],-1),-.08,.12,.04,.04,-.04,-.04,0];await pose('reach',1000);const[hx,hy]=me.hand,e=lf();ls.push(e);await fall(e,hx+6,G-40,hx+.4,hy-1.6,4200,1.3);
   P.peek=[0,.12,.55,...ik(sh(.12),[6,-7.5],-1),-.06,.12,.04,.04,-.04,-.04,0];const st=tick(()=>{const[ax,ay]=me.hand;e.setAttribute('transform',`translate(${(ax+.4).toFixed(1)} ${(ay-1.6).toFixed(1)})`)});await pose('peek',1100);await wait(2200);
   if(Math.random()<.12)pop('heart',me.hx+5,me.hy-8);st();await pose('stand',900);ls.forEach(l=>gone(l,4000));gone(tr,8000)},
- async stones(){if(me.x>W-130)return S.bridge();const x=me.x,wv=waves(x+5,x+86,G-1),stn=prop('g',{},'',true);for(let i=0;i<5;i++){const cx=x+14+i*14;mk('ellipse',{cx,cy:G+.4,rx:4.2,ry:1.5,style:'fill:#fff'},stn);if(i===2)mk('path',{d:`M${cx+4} ${G}q1.4-1.6 2.6-.2M${cx-3} ${G+1.6}l-.8 1M${cx+3} ${G+1.6}l.8 1`},stn)}
-  await pose('ground',900);await wait(1000);await pose('stand',700);me.sp=5;me.nofp=1;go(me,()=>{const q=wk(me.ph);q[2]=.35;q[3]=1.1+.12*Math.sin(me.ph*.5);q[4]=1.3;q[5]=-1.0-.12*Math.sin(me.ph*.5);q[6]=-1.2;return q},900);me.walking=true;
-  while(me.x<x+70)await wait(60);walk(me,false);me.sp=7;me.nofp=0;await wait(500);if(Math.random()<.12)pop('heart',me.hx+5,me.hy-8);gone(stn,2000);gone(wv,2000)},
+ async stones(){if(me.x>W-130)return S.bridge();const x=me.x,bank=prop('path',{d:`M${x-14} ${G}H${x+10}q3 0 4 2.4`},'gr'),wv=prop('path',{},'gr'),stn=prop('g',{},'',true);
+  for(const[i,cx]of[[0,x+34],[1,x+50],[2,x+66],[3,x+82]].entries()){mk('ellipse',{cx:cx[1],cy:G+2.6,rx:4,ry:1.4,style:'fill:#fff'},stn);if(cx[0]===1)mk('path',{d:`M${cx[1]+4} ${G+2.2}q1.4-1.6 2.6-.2M${cx[1]-3} ${G+3.8}l-.8 1M${cx[1]+3} ${G+3.8}l.8 1`},stn)}
+  const st=tick(now=>{let d='';for(let px=x+16;px<x+100;px+=11){const o=(now/180)%11;const qx=px+o;if(qx<x+98)d+=`M${qx.toFixed(1)} ${(G+3+(Math.round(px/11)%2?1:0)).toFixed(1)}q2-1.4 4 0t4 0`}wv.setAttribute('d',d)});
+  await pose('rest',1600);await wait(R(4500,6500));await pose('restSide',1400);await wait(2200);if(Math.random()<.12)pop(pick(['heart','~']),me.hx+5,me.hy-7);await pose('rest',1200);await wait(1800);await pose('stand',1300);st();gone(bank);gone(wv);gone(stn)},
  async ferris(){if(me.x>W-110)return S.mountains();const cx=me.x+56,cy=G-34,r=21,g=prop('g',{}),wh=mk('path',{},g),cb=mk('path',{},g);mk('path',{d:`M${cx-12} ${G}L${cx} ${cy}L${cx+12} ${G}M${cx-6} ${G-17}h12`},g);
   const st=tick(now=>{const a0=now/7000;let d=`M${cx+r} ${cy}a${r} ${r} 0 1 0 ${-2*r} 0a${r} ${r} 0 1 0 ${2*r} 0`,c='';for(let i=0;i<8;i++){const a=a0+i*Math.PI/4,px=cx+r*Math.cos(a),py=cy+r*Math.sin(a);d+=`M${cx} ${cy}L${px.toFixed(1)} ${py.toFixed(1)}`;c+=`M${px.toFixed(1)} ${py.toFixed(1)}v.8M${(px-1.7).toFixed(1)} ${(py+.8).toFixed(1)}h3.4v2.6h-3.4z`}wh.setAttribute('d',d);cb.setAttribute('d',c)});
   await pose('look',1100);await wait(4800);if(Math.random()<.12)pop('heart',me.hx+5,me.hy-8);await wait(800);await pose('stand',900);gone(g);setTimeout(st,1300)},
@@ -551,9 +557,9 @@ const S={
   await pose('sitg',1300);await wait(R(5000,7000));if(Math.random()<.12)pop(pick(['~','heart']),me.hx+5,me.hy-7);await pose('stand',1200);gone(pool);gone(wv);gone(rock);gone(st)},
  async volcano(){if(me.x>W-150)return S.mountains();const m=me.x+30,g=prop('path',{d:`M${m} ${G}L${m+34} ${G-34}H${m+52}L${m+90} ${G}M${m+38} ${G-34}q2 2 5 0t5 0`},'gr'),sm=prop('g',{},'gr'),smi=mk('g',{class:'drift'},sm);
   mk('path',{d:`M${m+43} ${G-36}q-6-6 0-11q-4-7 4-10q2-6 9-4q6-1 6 5`},smi);await pose('look',1100);await wait(3600);if(Math.random()<.12)pop('heart',me.hx+5,me.hy-8);await pose('stand',900);gone(g,3000);gone(sm,3000)},
- async flags(){if(me.x>W-130)return S.sky();const x0=me.x+8,x1=me.x+96,top=G-46,g=prop('g',{},'gr'),fl=mk('path',{},g);mk('path',{d:`M${x0} ${G}V${top}M${x1} ${G}V${top+6}M${x0} ${top}Q${(x0+x1)/2} ${top+16} ${x1} ${top+6}`},g);
-  const n=11,pts=[...Array(n)].map((_,i)=>{const t=(i+.5)/n,mx=(x0+x1)/2,y0=top,y1=top+6,cy=top+16;return[(1-t)*(1-t)*x0+2*t*(1-t)*mx+t*t*x1,(1-t)*(1-t)*y0+2*t*(1-t)*cy+t*t*y1]});
-  const st=tick(now=>{let d='';pts.forEach(([px,py],i)=>{const w=Math.sin(now/260+i*1.3)*1.2;d+=`M${(px-2.2).toFixed(1)} ${py.toFixed(1)}L${(px+2.2).toFixed(1)} ${(py+.4).toFixed(1)}L${(px+w*.6).toFixed(1)} ${(py+5+w*.4).toFixed(1)}Z`});fl.setAttribute('d',d)});
+ async flags(){if(me.x>W-130)return S.sky();const px=me.x+50,top=G-48,g=prop('g',{},'gr'),fl=mk('path',{style:'fill:#fff'},g);mk('path',{d:`M${px} ${G}V${top-3}`},g);
+  const ends=[[px-44,G],[px-24,G],[px+26,G],[px+46,G]],str=[],tri=[];ends.forEach(([ex,ey])=>{const mx=(px+ex)/2,my=(top+ey)/2+6;str.push(`M${px} ${top}Q${mx} ${my} ${ex} ${ey}`);const n=7;for(let i=1;i<=n;i++){const t=i/(n+1),bx=(1-t)*(1-t)*px+2*t*(1-t)*mx+t*t*ex,by=(1-t)*(1-t)*top+2*t*(1-t)*my+t*t*ey;tri.push([bx,by,Math.sign(ex-px)])}});
+  mk('path',{d:str.join('')},g);const st=tick(now=>{let d='';tri.forEach(([bx,by,s],i)=>{const w=Math.sin(now/300+i*1.7)*.9;d+=`M${(bx-2).toFixed(1)} ${(by-.6*s*0).toFixed(1)}L${(bx+2).toFixed(1)} ${by.toFixed(1)}L${(bx+w).toFixed(1)} ${(by+4.6).toFixed(1)}Z`});fl.setAttribute('d',d)});
   await pose('up',1200);await wait(4200);if(Math.random()<.12)pop('~',me.hx+5,me.hy-8);await pose('stand',900);gone(g);setTimeout(st,1300)},
  async buddha(){if(me.x>W-120)return S.mountains();const m=me.x+26,c=m+24,g=prop('path',{d:`M${m} ${G}V${G-40}a24 24 0 0 1 48 0V${G}M${c} ${G-46}m-4.6 0a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0M${c-1.5} ${G-51}q1.5-2 3 0M${c-9} ${G-35}q9-5 18 0l3 20h-24zM${c-15} ${G-13}q15-7 30 0q-15 6-30 0M${c-17} ${G-7}h34v7M${c-17} ${G-7}v7`},'gr');
   await pose('up',1300);await wait(3000);await pose('stand',700);await wait(400);await pose('bow',1100);await wait(1400);await pose('stand',1000);await wait(1200);if(Math.random()<.12)pop('heart',me.hx+5,me.hy-8);gone(g,1500)},
@@ -591,11 +597,13 @@ const S={
   const fl=prop('path',{d:`M${hx+9.6} ${hy-3}l1.6-1.4M${hx+10.2} ${hy-.4}h2`},'gr');gone(fl,250);const pic=prop('g',{},'',true),pr=mk('rect',{width:3.6,height:4.2,style:'fill:#fff'},pic),im=mk('path',{d:'M.6 2.8l.9-1.2l.7.8l.8-1.1l.6 1.5',style:'opacity:0;transition:opacity 3s'},pic);
   let ox=hx+4.2,oy=hy+2;await anim(1600,e=>{pic.setAttribute('transform',`translate(${ox} ${oy-4.2+4.2*e})`)});await wait(400);gone(g,200);
   P.hold2=[0,.03,.1,...ik(sh(.03),[7,-7.5],-1),-.08,.12,.04,.04,-.04,-.04,0];let sh2=0;const st=tick(now=>{const[x,y]=me.hand;pic.setAttribute('transform',`translate(${(x-.6+sh2*Math.sin(now/60)).toFixed(2)} ${(y-4.6).toFixed(2)})`)});
-  await pose('hold2',1000);sh2=.7;await wait(1300);sh2=0;im.style.opacity=1;await wait(3200);if(Math.random()<.12)pop('heart',me.hx+5,me.hy-8);await wait(800);await pose('stand',900);st();gone(pic)},
- async lotus(){if(me.x>W-110)return S.grass();const x=me.x,f=x+9,ln=prop('path',{d:`M${x+4} ${G-.5}H${x+70}`},'gr'),wv=waves(x+8,x+66,G+1.8,true),
-  lv=prop('path',{d:`M${x+26} ${G-1}q5-3.6 11 0zM${x+42} ${G-1}q7-4.4 14 0zM${x+31.5} ${G-1}v-6M${x+25} ${G-7}q6.5-3.6 13 0z`},'gr'),
-  fw=prop('path',{d:`M${f} ${G-1}q-.6-7 .4-14M${f-2.8} ${G-16.6}q-.4 2.6 3.2 2.4q3.6 .2 3.2-2.4q-1.4.8-2-.6q-1.2-2.4-1.2-2.4q0 0-1.2 2.4q-.6 1.4-2 .6z`},'',true);
-  if(!P.smell)P.smell=[0,.55,.6,...ik(sh(.55),[-2.5,-1.5],-1),...ik(sh(.55),[-2.5,-1.5],-1),.12,.12,-.1,-.1,0];await pose('look',1100);await wait(1600);await pose('smell',1500);await wait(2600);if(Math.random()<.12)pop('heart',me.hx+5,me.hy-8);await pose('look',1200);await wait(1400);await pose('stand',900);gone(ln);gone(wv);gone(lv);gone(fw)},
+  await pose('hold2',1000);await wait(900);im.style.opacity=1;await wait(3200);if(Math.random()<.12)pop('heart',me.hx+5,me.hy-8);await wait(800);await pose('stand',900);st();gone(pic)},
+ async lotus(){if(me.x>W-110)return S.grass();const x=me.x,t=.75,c=hd(t,.45),fx=x+c[0]+4.6,fy=G-14+c[1]+3.2,
+  ln=prop('path',{d:`M${x+5} ${G-.5}H${x+72}`},'gr'),wv=waves(x+8,x+68,G+1.8,true),
+  lv=prop('path',{d:`M${x+30} ${G-9}q8-4 16 0q-8 2.6-16 0zM${x+38} ${G-9}V${G}M${x+50} ${G-4}q6-3 12 0q-6 2-12 0zM${x+56} ${G-4}V${G}`},'gr'),
+  fw=prop('path',{d:`M${fx} ${G}Q${fx-1} ${(fy+G)/2} ${fx} ${fy+1.6}M${fx} ${fy+1.6}q-1.6-1.6 0-5.4q1.6 3.8 0 5.4M${fx} ${fy+1.6}q-3.4-.6-3.4-4.4q2.4 1.2 3.4 4.4M${fx} ${fy+1.6}q3.4-.6 3.4-4.4q-2.4 1.2-3.4 4.4M${fx} ${fy+1.6}q-4.6 .6-5.4-2.6q3 0 5.4 2.6M${fx} ${fy+1.6}q4.6 .6 5.4-2.6q-3 0-5.4 2.6`,style:'fill:#fff'},'',true);
+  P.sniff=[0,t,.45,...ik(sh(t),[c[0]+3.6,c[1]+5],-1),...ik(sh(t),[-3,-3],1),.03,.03,-.03,-.03,0];
+  await pose('look',1100);await wait(1600);await pose('sniff',1500);await wait(2800);if(Math.random()<.12)pop('heart',me.hx+5,me.hy-8);await pose('look',1300);await wait(1400);await pose('stand',900);gone(ln);gone(wv);gone(lv);gone(fw)},
  async spring(){if(me.x>W-110)return S.sea();const x=me.x+10,pool=prop('path',{d:`M${x} ${G}q3 6.5 14 6.5h40q11 0 14-6.5`},'gr'),log=prop('path',{d:`M${x+18} ${G+5}l22-3.6M${x+22} ${G+4.4}l-1.4-1.8M${x+33} ${G+2.6}l1-1.6`},'gr'),
   fs=[0,1].map(()=>prop('path',{d:'M0 0q2-1.2 4 0q-2 1.2-4 0M4 0l1.3-.9v1.8z',style:'fill:#fff'}));const st=tick(now=>fs.forEach((e,i)=>{const t=now/(4200+i*900)+i*2.1,px=x+38+17*Math.sin(t),d=Math.cos(t)>0?1:-1;e.setAttribute('transform',`translate(${px.toFixed(1)} ${(G+2.6+i*1.6).toFixed(1)}) scale(${-d} 1)`)}));
   await pose('crouch',1300);P.peer=P.crouch.slice();P.peer[2]=.75;await pose('peer',1000);await wait(5200);if(Math.random()<.12)pop(pick(['heart','~']),me.hx+5,me.hy-8);await wait(900);await pose('stand',1200);st();gone(pool);gone(log);fs.forEach(e=>gone(e))},
@@ -614,9 +622,10 @@ const S={
  async spin(){const sk=prop('path',{style:'fill:#fff'},'',true);let fl=0;const tk=tick(()=>{const[x,y]=me.hip||[me.x,G-12],w=2.6+fl*3.2,h=8.5-fl*1.2;sk.setAttribute('d',`M${(x-1.4).toFixed(1)} ${(y-1).toFixed(1)}h2.8l${w.toFixed(1)} ${h.toFixed(1)}q${(-w-1.4).toFixed(1)} ${(1+fl).toFixed(1)} ${(-2*w-2.8).toFixed(1)} 0z`)});
   await wait(1400);P.twirl=[0,0,.05,...ik(sh(0),[7,-8],-1),...ik(sh(0),[-6,-7.5],1),.04,.04,-.04,-.04,0];await pose('twirl',1000);
   const r0=me.ra||0;await Promise.all([turnTo(me,r0+4,3800),anim(3800,e=>{fl=Math.sin(e*Math.PI)})]);me.ra=r0;fl=0;await pose('stand',1000);if(Math.random()<.12)pop('heart',me.hx+5,me.hy-8);await wait(1800);tk();gone(sk)},
- async waterfall(){if(me.x>W-110)return S.mountains();const x=me.x+46,cl=prop('path',{d:`M${x-10} ${G}V${G-28}l5-7l4 1h13l2 1.5M${x+28} ${G}V${G-12}l4-4h6l3 2`},'gr'),
-  wf=prop('path',{d:[0,2,4,6].map(o=>`M${x+14+o} ${G-34+o*.3}V${G-3}`).join(''),style:'stroke-dasharray:3 2.4'},'gr'),wv=waves(x+8,x+40,G-1,true);
-  const tk=tick(now=>wf.style.strokeDashoffset=(-now/90%54.4).toFixed(1));await pose('up',1300);await wait(3400);await pose('look',1000);await wait(2000);if(Math.random()<.12)pop('heart',me.hx+5,me.hy-8);await pose('stand',900);tk();gone(cl);gone(wf);gone(wv)},
+ async waterfall(){if(me.x>W-120)return S.mountains();const x=me.x+40,lip=G-42,cl=prop('path',{d:`M${x-18} ${G}L${x-12} ${G-16}L${x-6} ${G-22}L${x-2} ${G-34}L${x+4} ${lip}H${x+12}M${x+26} ${lip+2}L${x+31} ${G-34}L${x+35} ${G-24}L${x+42} ${G-14}L${x+48} ${G}M${x-6} ${G-12}l3 1M${x+38} ${G-8}l-3 1`},'gr'),
+  wf=prop('path',{d:[0,3,6,9,12].map(o=>`M${x+12+o} ${lip+o*.15}q2 .2 2.6 3V${G-3}`).join(''),style:'stroke-dasharray:4 2'},'gr'),wv=waves(x+6,x+38,G-1,true),sp=prop('g',{},'gr'),si=mk('g',{class:'steam'},sp);
+  for(const dx of[10,15,20,25,30])mk('path',{d:`M${x+dx-1.6} ${G-3.2}q1.6-2.4 3.2 0`},si);
+  const tk=tick(now=>wf.style.strokeDashoffset=(-now/70%60).toFixed(1));await pose('up',1300);await wait(3400);await pose('look',1000);await wait(2000);if(Math.random()<.12)pop('heart',me.hx+5,me.hy-8);await pose('stand',900);tk();gone(cl);gone(wf);gone(wv);gone(sp)},
  async dimsum(){await pose('sitg',1300);const[hx]=me.hand,bx=hx+10,g=prop('g',{},'',true);mk('path',{d:`M${bx-5} ${G}v-3.4h10v3.4M${bx-5} ${G-2}h10`},g);const lid=mk('path',{d:`M${bx-5.4} ${G-3.4}q5.4-3 10.8 0z`,style:'fill:#fff'},g);
   await wait(1600);await anim(1000,e=>lid.setAttribute('transform',`translate(${(7*e).toFixed(1)} ${(-2*Math.sin(e*Math.PI)+3.2*e).toFixed(1)})`));const sm=prop('g',{},'gr'),si=mk('g',{class:'steam'},sm);for(const dx of[-2.5,0,2.5])mk('path',{d:`M${bx+dx} ${G-4}q-1.3-1.8 0-3.6t0-3.6`},si);
   await wait(1800);const c=hd(.04,.14),ch=prop('path',{},'',true);P.eat=P.sitg.slice();P.eat.splice(3,2,...ik(sh(P.sitg[1]),[c[0]+4.4,c[1]+4.6],-1));P.dip=P.sitg.slice();P.dip.splice(3,2,...ik(sh(P.sitg[1]),[bx-me.x,-3],-1));
