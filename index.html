@@ -103,6 +103,7 @@ body.m #map{display:block}
 body.m main,body.m footer{display:none}
 #msvg{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
 #msvg:active{cursor:grabbing}
+#faint{fill:none;stroke:#b8b8b8;stroke-width:.6px;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 #borders{fill:none;stroke:#111;stroke-width:.6px;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 .dot{cursor:pointer}
 .dot circle.c{fill:#111;transition:r .2s}
@@ -161,7 +162,7 @@ body.m main,body.m footer{display:none}
 
 <footer class="pad"><span>© 2026 Ran</span></footer>
 
-<div id="map" aria-label="去过的：世界地图"><svg id="msvg"><g id="mg"><path id="borders"></path></g><g id="dots"></g></svg>
+<div id="map" aria-label="去过的：世界地图"><svg id="msvg"><g id="mg"><path id="faint"></path><path id="borders"></path></g><g id="dots"></g></svg>
 <button id="back" class="t">Back to the world</button><p id="hint" class="g">Drag, scroll or pinch to zoom. Tap anywhere to move closer, tap a dot to land.</p>
 <aside id="side" hidden><button id="sx" class="t" aria-label="关闭">关闭</button><div id="sideB"></div></aside></div>
 
@@ -230,7 +231,11 @@ async function initMap(){
   const geoms=world.objects.countries.geometries.filter(g=>g.id!=='010');
   const obj={type:'GeometryCollection',geometries:geoms};
   M.proj=d3.geoNaturalEarth1();const path=d3.geoPath(M.proj);
-  const mesh=topojson.mesh(world,obj);
+  // 没去过的大陆（非洲、南美、大洋洲）画成浅灰，画面框住去过的几块
+  const EX=new Set(["Algeria", "American Samoa", "Angola", "Antarctica", "Argentina", "Ashmore and Cartier Is.", "Australia", "Benin", "Bolivia", "Botswana", "Br. Indian Ocean Ter.", "Brazil", "Burkina Faso", "Burundi", "Cabo Verde", "Cameroon", "Central African Rep.", "Chad", "Chile", "Colombia", "Comoros", "Congo", "Cook Is.", "Côte d'Ivoire", "Dem. Rep. Congo", "Djibouti", "Ecuador", "Eq. Guinea","Egypt", "Eritrea", "Ethiopia", "Falkland Is.", "Fiji", "Fr. Polynesia", "Fr. S. Antarctic Lands", "Gabon", "Gambia", "Ghana", "Guam", "Guinea", "Guinea-Bissau", "Guyana", "Heard I. and McDonald Is.", "Indian Ocean Ter.", "Kenya", "Kiribati", "Lesotho", "Liberia", "Libya", "Madagascar", "Malawi", "Mali", "Marshall Is.", "Mauritania", "Mauritius", "Micronesia", "Morocco", "Mozambique", "N. Mariana Is.", "Namibia", "Nauru", "New Caledonia", "New Zealand", "Niger", "Nigeria", "Niue", "Norfolk Island", "Palau", "Papua New Guinea", "Paraguay", "Peru", "Pitcairn Is.", "Rwanda", "S. Geo. and the Is.", "S. Sudan", "Saint Helena", "Samoa", "Senegal", "Seychelles", "Sierra Leone", "Solomon Is.", "Somalia", "Somaliland", "South Africa", "Sudan", "Suriname", "São Tomé and Principe", "Tanzania", "Togo", "Tonga", "Tunisia", "Tuvalu", "Uganda", "Uruguay", "Vanuatu", "Venezuela", "W. Sahara", "Wallis and Futuna Is.", "Zambia", "Zimbabwe", "eSwatini"]);
+  const inG=geoms.filter(g=>!EX.has(g.properties.name)),exG=geoms.filter(g=>EX.has(g.properties.name));
+  const mesh=topojson.mesh(world,{type:'GeometryCollection',geometries:inG}),faint=topojson.mesh(world,{type:'GeometryCollection',geometries:exG});
+  const frame=topojson.feature(world,{type:'GeometryCollection',geometries:inG});
   const svg=d3.select(svgEl),g=d3.select('#mg');
   const ids=Object.keys(L).filter(id=>{const h=here(id);return h.w.length+h.p.length+h.q.length});
   const dots=d3.select('#dots').selectAll('g').data(ids).join('g').attr('class','dot').attr('tabindex',0).attr('role','button').attr('aria-label',id=>nm(L[id]))
@@ -253,7 +258,7 @@ async function initMap(){
   svg.on('click',e=>{if(e.defaultPrevented)return;const[px,py]=d3.pointer(e,svgEl),[x,y]=T.invert([px,py]),k=T.k<5.5?6:Math.min(T.k*2,24);
     dots.classed('on',false);side.hidden=true;
     svg.transition().duration(matchMedia('(prefers-reduced-motion: reduce)').matches?0:1200).call(M.zoom.transform,d3.zoomIdentity.translate(W()/2,H()/2).scale(k).translate(-x,-y))});
-  M.fit=()=>{M.proj.fitExtent([[16,16],[W()-16,H()-16]],{type:'Sphere'});d3.select('#borders').attr('d',path(mesh));M.zoom.translateExtent([[-W()*.5,-H()*.5],[W()*1.5,H()*1.5]]);place()};
+  M.fit=()=>{M.proj.fitExtent([[30,30],[W()-30,H()-30]],frame);d3.select('#borders').attr('d',path(mesh));d3.select('#faint').attr('d',path(faint));M.zoom.translateExtent([[-W()*.5,-H()*.5],[W()*1.5,H()*1.5]]);place()};
   M.fit();new ResizeObserver(()=>{M.fit()}).observe(svgEl);
   const land=id=>{dots.classed('on',d=>d===id);const[x,y]=M.proj(L[id].c),wide=W()>700,cx=wide?(W()-Math.min(380,W()))/2:W()/2,cy=wide?H()/2:H()*.24;
     svg.transition().duration(matchMedia('(prefers-reduced-motion: reduce)').matches?0:2200).call(M.zoom.transform,d3.zoomIdentity.translate(cx,cy).scale(18).translate(-x,-y));openSide(id)};
