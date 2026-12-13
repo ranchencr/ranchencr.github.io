@@ -181,7 +181,8 @@ const cats=[['all','全部'],['art','创作'],['day','日常']].filter(([f])=>f=
 $('filt').insertAdjacentHTML('beforeend',cats.length>2?cats.map(([f,l],k)=>`<button data-f="${f}" aria-pressed="${k===0}">${l}</button>`).join(''):'');
 let shown=[],gshown=[],cur=0;
 const vs=(x,d)=>/^images\/[^/]+\.jpg$/.test(x)?x.replace(/^images\/(.+)\.jpg$/,`images/${d}/$1.webp`):x;
-const ss=(x,sz)=>`src="${vs(x,'s')}" srcset="${vs(x,'s')} 640w, ${vs(x,'m')} 1280w" sizes="${sz}" decoding="async"`;
+const ss=(x,sz)=>`src="${vs(x,'s')}" srcset="${vs(x,'s')} 640w, ${vs(x,'m')} 1280w" sizes="${sz}" decoding="async" onerror="${fb(x)}"`;
+const fb=x=>`this.onerror=null;this.removeAttribute('srcset');this.src='${x}'`;
 const warm=n=>{for(const d of[-1,1]){const y=photos[shown[(n+d+shown.length)%shown.length]];if(y){const i=new Image();i.src=vs(y.src,'m')}}};
 function grid(f){gshown=shown=photos.map((x,i)=>i).filter(i=>photos[i].g!==false&&(f==='all'||photos[i].f===f)).sort((a,b)=>(photos[a].o??99)-(photos[b].o??99));$('grid').innerHTML=shown.map(i=>{const x=photos[i];return `<button class="ph" data-i="${i}"><img class="im" ${ss(x.src,'(max-width:800px) 46vw, 30vw')} alt="${x.t}" loading="lazy" style="aspect-ratio:${x.r}"><span class="cap">${x.t}, ${x.y}</span></button>`}).join('')}
 grid('all');
@@ -190,9 +191,9 @@ const ov=$('ov');
 function openOv(html,isPhoto){const en=inMap()&&lang==='en';$('pv').textContent=en?'Previous':'上一张';$('nx').textContent=en?'Next':'下一张';$('cl').textContent=en?'Close':'关闭';$('ovL').textContent='当我在路上时';$('ovB').innerHTML=html;$('pv').style.display=$('nx').style.display=isPhoto?'':'none';ov.classList.add('on');ov.scrollTop=0;document.body.style.overflow='hidden';$('cl').focus()}
 let galId=null,fromGal=false;
 function closeOv(){if(fromGal&&galId){fromGal=false;gallery(galId);return}galId=null;$('ovL').textContent='当我在路上时';ov.classList.remove('on');document.body.style.overflow=''}
-function photo(n){cur=(n+shown.length)%shown.length;const x=photos[shown[cur]];openOv(`<div class="view"><img class="im" id="big" src="${vs(x.src,'m')}" alt="${cap(x)}"><p class="cap"><span>${cap(x)}</span><span class="g">${x.y}</span><span class="g">${cur+1} / ${shown.length}</span></p></div>`,true);const b=$('big');if(b.src.indexOf('.webp')>0){const h=new Image();h.onload=()=>{if($('big')===b)b.src=x.src};h.src=x.src}warm(cur)}
+function photo(n){cur=(n+shown.length)%shown.length;const x=photos[shown[cur]];openOv(`<div class="view"><img class="im" id="big" src="${vs(x.src,'m')}" onerror="${fb(x.src)}" alt="${cap(x)}"><p class="cap"><span>${cap(x)}</span><span class="g">${x.y}</span><span class="g">${cur+1} / ${shown.length}</span></p></div>`,true);const b=$('big');if(b.src.indexOf('.webp')>0){const h=new Image();h.onload=()=>{if($('big')===b)b.src=x.src};h.src=x.src}warm(cur)}
 $('grid').addEventListener('click',e=>{const b=e.target.closest('.ph');if(b){shown=gshown;photo(shown.indexOf(+b.dataset.i))}});
-function text(x){openOv(`<article class="read"><h1>${x.t}</h1><p class="m">${inMap()?wp(x):x.p}, ${x.y}</p>${x.b.map(p=>`<p>${p}</p>`).join('')}${x.img?`<img src="${vs(x.img.src,'m')}" srcset="${vs(x.img.src,'m')} 1280w, ${x.img.src} 1800w" sizes="(max-width:800px) 100vw, 46em" alt="${x.t}" loading="lazy">`:''}</article>`,false)}
+function text(x){openOv(`<article class="read"><h1>${x.t}</h1><p class="m">${inMap()?wp(x):x.p}, ${x.y}</p>${x.b.map(p=>`<p>${p}</p>`).join('')}${x.img?`<img src="${vs(x.img.src,'m')}" srcset="${vs(x.img.src,'m')} 1280w, ${x.img.src} 1800w" sizes="(max-width:800px) 100vw, 46em" onerror="${fb(x.img.src)}" alt="${x.t}" loading="lazy">`:''}</article>`,false)}
 $('wordsIdx').addEventListener('click',e=>{const b=e.target.closest('button');if(b)text(words[+b.dataset.i])});
 $('cl').addEventListener('click',closeOv);
 $('pv').addEventListener('click',()=>photo(cur-1));
