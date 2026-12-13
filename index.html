@@ -144,8 +144,8 @@ body.m main,body.m footer{display:none}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.idx button{grid-template-columns:4em minmax(0,1fr)}.idx .pl{display:none}.lines li{grid-template-columns:4em minmax(0,1fr)}.lines .pl{display:none}.about{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
-#gsph{fill:#fff;stroke:#111;stroke-width:.8}#gback{fill:none;stroke:#e2e2e2;stroke-width:.6}#gtint{display:none}
-#rg{position:absolute;left:max(4vw,16px);right:16px;bottom:14px;display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;background:rgba(255,255,255,.85)}
+#gcv{position:absolute;left:0;top:0;pointer-events:none}#gsph{fill:#fff;stroke:#111;stroke-width:.8}#gback{fill:none;stroke:#e2e2e2;stroke-width:.6}#gtint{display:none}
+#rg{position:absolute;left:max(4vw,16px);right:16px;bottom:14px;display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;background:none;pointer-events:none}#rg button{pointer-events:auto}
 #rg button{color:var(--grey)}#rg button.on{color:var(--ink)}@media(max-width:700px){#side:not([hidden])~#rg{display:none}}
 #hint{display:none}#map.near #back{display:none}
 #map.names .dot{pointer-events:none}#map.names .nd{fill:#9a9a9a;transition:opacity .6s}#map.names .dot text{font-size:11.5px;transition:opacity .6s}#map.names .dot:hover text,#map.names .dot.on text{opacity:1!important}
@@ -247,6 +247,22 @@ async function initGlobe(){
   const proj=d3.geoOrthographic().clipAngle(90),path=d3.geoPath(proj),back=d3.geoOrthographic().clipAngle(90),bpath=d3.geoPath(back);
   const svg=d3.select(svgEl),g=d3.select('#mg');g.attr('transform',null);
   g.html(`<defs><filter id="soft" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.2"/></filter></defs><path id="gsph"></path><g id="gb" transform=""><path id="gback"></path></g><path id="gtint"></path><path id="ggrat"></path><path id="faint"></path><path id="borders"></path><path id="dash"></path>`);
+  // 线条画在 canvas 上（比每帧改 SVG 快很多）；地名和点仍是 SVG
+  let cv=document.getElementById('gcv');if(!cv){cv=document.createElement('canvas');cv.id='gcv';mapEl.insertBefore(cv,svgEl)}
+  const ctx=cv.getContext('2d'),cpath=d3.geoPath(proj,ctx),cback=d3.geoPath(back,ctx);
+  // 转动或缩小时用简化过的线条，停下来再换回精细的
+  const lite=(()=>{const tol=.35;const simp=ls=>ls.map(line=>{const out=[line[0]];for(let i=1;i<line.length-1;i++){const a=out[out.length-1],b=line[i];if(Math.abs(b[0]-a[0])+Math.abs(b[1]-a[1])>tol)out.push(b)}out.push(line[line.length-1]);return out});
+    return{mesh:{type:'MultiLineString',coordinates:simp(mesh.coordinates)},faint:{type:'MultiLineString',coordinates:simp(faint.coordinates)}}})();
+  let moving=0,fineT=null;const DASH={type:'MultiLineString',coordinates:world.dash||[]};
+  const drawCanvas=()=>{const dpr=Math.min(2,window.devicePixelRatio||1),w=W(),h=H();if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px'}
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.lineJoin='round';
+    const fast=moving&&k<6,m=fast?lite.mesh:mesh,f=fast?lite.faint:faint;
+    if(window.__BACK){ctx.save();ctx.translate(2*ox,0);ctx.scale(-1,1);ctx.beginPath();cback(f);cback(m);ctx.strokeStyle='#e2e2e2';ctx.lineWidth=.6;ctx.stroke();ctx.restore()}
+    ctx.beginPath();cpath({type:'Sphere'});ctx.strokeStyle='#111';ctx.lineWidth=.8;ctx.stroke();
+    ctx.beginPath();cpath(f);ctx.strokeStyle='#b8b8b8';ctx.lineWidth=.6;ctx.stroke();
+    ctx.beginPath();cpath(m);cpath(DASH);ctx.strokeStyle='#111';ctx.lineWidth=.6;ctx.stroke();
+    moving=0;clearTimeout(fineT);if(fast)fineT=setTimeout(()=>{moving=0;drawCanvas()},180)};
+  M.moving=()=>{moving=1};
   const grat=d3.geoGraticule10();
   const feats=topojson.feature(world,{type:'GeometryCollection',geometries:geoms}).features;
   const vis=window.__MK==='tint'?{type:'FeatureCollection',features:feats.filter(f=>Object.values(L).some(l=>d3.geoContains(f,l.c)))}:null;
@@ -279,14 +295,11 @@ async function initGlobe(){
       if(ok){s.add(id);POS[id]=ok}}
     SHOW=s};
   let rot=[-100,-30,0],k=1,spin=true,last=performance.now();
-  const R=()=>Math.min(W(),H())/2-24;
+  const R=()=>Math.max(80,Math.min(W(),H()-120)/2-14);
   let ox=null,oy=null;const tgt=()=>{const so=!side.hidden;return[so&&W()>700?(W()-Math.min(380,W()))/2:W()/2,so&&W()<=700?H()*.25:H()/2]};
   const draw=()=>{const r=R()*k,[tx,ty]=tgt();if(ox===null){ox=tx;oy=ty}proj.translate([ox,oy]).scale(r).rotate(rot);
     back.translate([ox,oy]).scale(r).rotate([rot[0]+180,-rot[1],-rot[2]]);
-    d3.select('#gb').attr('transform',`translate(${2*ox} 0) scale(-1 1)`);
-    d3.select('#gback').attr('d',window.__BACK?bpath(faint)+bpath(mesh):null);
-    d3.select('#gsph').attr('d',path({type:'Sphere'}));d3.select('#gtint').attr('d',vis?path(vis):null);d3.select('#ggrat').attr('d',window.__GRAT?path(grat):null);
-    d3.select('#borders').attr('d',path(mesh));d3.select('#faint').attr('d',path(faint));d3.select('#dash').attr('d',path({type:'MultiLineString',coordinates:world.dash||[]}));
+    drawCanvas();
     const c=[-rot[0],-rot[1]];const shown=[];
     dots.attr('transform',id=>{const vis=d3.geoDistance(L[id].c,c)<Math.PI/2-.05;const p=proj(L[id].c);this;return vis?`translate(${p[0]},${p[1]})`:'translate(-999,-999)'})
       .style('display',id=>d3.geoDistance(L[id].c,c)<Math.PI/2-.05?null:'none');
@@ -302,21 +315,27 @@ async function initGlobe(){
     mapEl.classList.toggle('near',k>2.2)};
   M.draw=draw;
   let lastAct=performance.now();const act=()=>{lastAct=performance.now()};['pointerdown','wheel','touchstart'].forEach(ev=>svgEl.addEventListener(ev,act,{passive:true}));
-  const tick=t=>{const dt=t-last;last=t;if(!spin&&side.hidden&&k<1.6&&t-lastAct>4000&&!M.flying)spin=true;const[tx,ty]=tgt();let mv2=false;if(ox!==null&&(Math.abs(tx-ox)>.5||Math.abs(ty-oy)>.5)){const e=Math.min(1,dt/180);ox+=(tx-ox)*e;oy+=(ty-oy)*e;mv2=true}if(spin&&!matchMedia('(prefers-reduced-motion: reduce)').matches){rot[0]+=dt*.004;draw()}else if(mv2)draw();requestAnimationFrame(tick)};requestAnimationFrame(tick);
-  let r0,p0;svg.call(d3.drag().clickDistance(8).on('start',e=>{spin=false;r0=rot.slice();p0=[e.x,e.y]}).on('drag',e=>{const s=70/(R()*k)*1.6;rot=[r0[0]+(e.x-p0[0])*s,Math.max(-85,Math.min(85,r0[1]-(e.y-p0[1])*s)),0];draw()}));
-  svg.on('wheel',e=>{e.preventDefault();spin=false;k=Math.max(.8,Math.min(14,k*Math.exp(-e.deltaY*.0015)));draw()},{passive:false});
+  const tick=t=>{const dt=t-last;last=t;if(!spin&&side.hidden&&k<1.6&&t-lastAct>4000&&!M.flying)spin=true;const[tx,ty]=tgt();let mv2=false;if(ox!==null&&(Math.abs(tx-ox)>.5||Math.abs(ty-oy)>.5)){const e=Math.min(1,dt/180);ox+=(tx-ox)*e;oy+=(ty-oy)*e;mv2=true}if(spin&&!matchMedia('(prefers-reduced-motion: reduce)').matches){rot[0]+=dt*.004;moving=1;draw()}else if(mv2)draw();requestAnimationFrame(tick)};requestAnimationFrame(tick);
+  let r0,p0;svg.call(d3.drag().clickDistance(8).on('start',e=>{spin=false;r0=rot.slice();p0=[e.x,e.y]}).on('drag',e=>{const s=70/(R()*k)*1.6;rot=[r0[0]+(e.x-p0[0])*s,Math.max(-85,Math.min(85,r0[1]-(e.y-p0[1])*s)),0];moving=1;draw()}));
+  // 触控板：两指滑动=转地球，两指捏合（浏览器给的是 ctrl+wheel）=缩放；普通鼠标滚轮=缩放
+  svg.on('wheel',e=>{e.preventDefault();spin=false;const mouse=e.deltaMode!==0||(e.deltaX===0&&Math.abs(e.deltaY)>=50&&Number.isInteger(e.deltaY));
+    if(e.ctrlKey||mouse){k=Math.max(.8,Math.min(14,k*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015))))}
+    else{const s=70/(R()*k)*1.6;rot=[rot[0]-e.deltaX*s,Math.max(-85,Math.min(85,rot[1]+e.deltaY*s)),0]}
+    moving=1;draw()},{passive:false});
+  window.addEventListener('resize',()=>{if(mapEl.offsetParent!==null||getComputedStyle(mapEl).display!=='none'){ox=null;draw()}});
   // 双指缩放
-  let pd=0;svgEl.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pd){k=Math.max(.8,Math.min(14,k*d/pd));draw()}pd=d;spin=false}},{passive:true});svgEl.addEventListener('touchend',()=>pd=0);
+  let pd=0;svgEl.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pd){k=Math.max(.8,Math.min(14,k*d/pd));moving=1;draw()}pd=d;spin=false}},{passive:true});svgEl.addEventListener('touchend',()=>pd=0);
   const fly=(c,kk,dur,after)=>{spin=false;M.flying=1;lastAct=performance.now()+dur;const r1=rot.slice(),r2=[-c[0],-c[1],0],k1=k,ir=d3.interpolate(r1,r2);if(Math.abs(r2[0]-r1[0])>180)r2[0]+=r2[0]>r1[0]?-360:360;const i2=d3.interpolate(r1,r2);
-    d3.transition().duration(dur).tween('r',()=>t=>{rot=i2(t);k=k1+(kk-k1)*t;draw()}).on('end',()=>{M.flying=0;after&&after()}).on('interrupt',()=>{M.flying=0})};
+    d3.transition().duration(dur).tween('r',()=>t=>{rot=i2(t);k=k1+(kk-k1)*t;moving=t<1?1:0;draw()}).on('end',()=>{M.flying=0;after&&after()}).on('interrupt',()=>{M.flying=0})};
   const landAt=id=>{dots.classed('on',d=>d===id);fly(L[id].c,W()>700?5:4,1800);openSide(id)};
   dots.on('click',(e,id)=>{e.stopPropagation();if(side.dataset.l===id&&!side.hidden)gallery(id);else landAt(id)});
-  // 点附近也算：找离点击处最近的、看得见的地名（40px 以内）；都不近就转到那里并放大一点
-  svg.on('click',e=>{if(e.defaultPrevented)return;const[px,py]=d3.pointer(e,svgEl),c=[-rot[0],-rot[1]];let best=null,bd=40;
-    ids.forEach(id=>{if(d3.geoDistance(L[id].c,c)>Math.PI/2-.05)return;if(window.__MK==='name'){const el=dots.filter(d=>d===id).select('text.lb').node();if(el&&+el.style.opacity<.3)return}
-      const p=proj(L[id].c),d=Math.hypot(p[0]-px,p[1]-py);if(d<bd){bd=d;best=id}});
+  // 点在地名字上（四周留 8px）才进这个地方；点别处就以那里为中心放大
+  svg.on('click',e=>{if(e.defaultPrevented)return;const[px,py]=d3.pointer(e,svgEl),c=[-rot[0],-rot[1]];let best=null,bd=1e9;
+    ids.forEach(id=>{if(d3.geoDistance(L[id].c,c)>Math.PI/2-.05)return;const el=dots.filter(d=>d===id).select('text.lb').node();if(!el||+el.style.opacity<.3)return;
+      const r=el.getBoundingClientRect(),q=8;if(!r.width||e.clientX<r.left-q||e.clientX>r.right+q||e.clientY<r.top-q||e.clientY>r.bottom+q)return;
+      const d=Math.hypot((r.left+r.right)/2-e.clientX,(r.top+r.bottom)/2-e.clientY);if(d<bd){bd=d;best=id}});
     if(best){if(side.dataset.l===best&&!side.hidden)gallery(best);else landAt(best);return}
-    const ll=proj.invert([px,py]);if(ll&&!isNaN(ll[0])){side.hidden=true;dots.classed('on',false);fly(ll,Math.min(k*1.8,10),1000)}});
+    const ll=proj.invert([px,py]);if(ll&&!isNaN(ll[0])){side.hidden=true;dots.classed('on',false);fly(ll,Math.min(k*2,14),1000)}});
   M.home=()=>{dots.classed('on',false);side.hidden=true;fly([-rot[0],-rot[1]],1,1200,()=>{spin=true})};
   M.near=()=>{dots.classed('on',false);side.hidden=true;fly([-rot[0],-rot[1]],Math.min(k,2),900)};
   M.fit=draw;new ResizeObserver(draw).observe(svgEl);
