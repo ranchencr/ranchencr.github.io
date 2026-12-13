@@ -182,7 +182,7 @@ $('filt').insertAdjacentHTML('beforeend',cats.length>2?cats.map(([f,l],k)=>`<but
 let shown=[],gshown=[],cur=0;
 const vs=(x,d)=>/^images\/[^/]+\.jpg$/.test(x)?x.replace(/^images\/(.+)\.jpg$/,`images/${d}/$1.webp`):x;
 const ss=(x,sz)=>`src="${vs(x,'s')}" srcset="${vs(x,'s')} 640w, ${vs(x,'m')} 1280w" sizes="${sz}" decoding="async" onerror="${fb(x)}"`;
-const fb=x=>`this.onerror=null;this.removeAttribute('srcset');this.src='${x}'`;
+const fb=x=>`this.onerror=function(){this.onerror=null;if(location.host!=='ranchencr.github.io')this.src='https://ranchencr.github.io/${x}'};this.removeAttribute('srcset');this.src='${x}'`;
 const warm=n=>{for(const d of[-1,1]){const y=photos[shown[(n+d+shown.length)%shown.length]];if(y){const i=new Image();i.src=vs(y.src,'m')}}};
 function grid(f){gshown=shown=photos.map((x,i)=>i).filter(i=>photos[i].g!==false&&(f==='all'||photos[i].f===f)).sort((a,b)=>(photos[a].o??99)-(photos[b].o??99));$('grid').innerHTML=shown.map(i=>{const x=photos[i];return `<button class="ph" data-i="${i}"><img class="im" ${ss(x.src,'(max-width:800px) 46vw, 30vw')} alt="${x.t}" loading="lazy" style="aspect-ratio:${x.r}"><span class="cap">${x.t}, ${x.y}</span></button>`}).join('')}
 grid('all');
