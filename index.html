@@ -180,16 +180,19 @@ if(lines.length){$('lines').innerHTML=lines.slice().reverse().map(x=>`<li><span 
 const cats=[['all','全部'],['art','创作'],['day','日常']].filter(([f])=>f==='all'||photos.some(x=>x.g!==false&&x.f===f));
 $('filt').insertAdjacentHTML('beforeend',cats.length>2?cats.map(([f,l],k)=>`<button data-f="${f}" aria-pressed="${k===0}">${l}</button>`).join(''):'');
 let shown=[],gshown=[],cur=0;
-function grid(f){gshown=shown=photos.map((x,i)=>i).filter(i=>photos[i].g!==false&&(f==='all'||photos[i].f===f)).sort((a,b)=>(photos[a].o??99)-(photos[b].o??99));$('grid').innerHTML=shown.map(i=>{const x=photos[i];return `<button class="ph" data-i="${i}"><img class="im" src="${x.src}" alt="${x.t}" loading="lazy" style="aspect-ratio:${x.r}"><span class="cap">${x.t}, ${x.y}</span></button>`}).join('')}
+const vs=(x,d)=>/^images\/[^/]+\.jpg$/.test(x)?x.replace(/^images\/(.+)\.jpg$/,`images/${d}/$1.webp`):x;
+const ss=(x,sz)=>`src="${vs(x,'s')}" srcset="${vs(x,'s')} 640w, ${vs(x,'m')} 1280w" sizes="${sz}" decoding="async"`;
+const warm=n=>{for(const d of[-1,1]){const y=photos[shown[(n+d+shown.length)%shown.length]];if(y){const i=new Image();i.src=vs(y.src,'m')}}};
+function grid(f){gshown=shown=photos.map((x,i)=>i).filter(i=>photos[i].g!==false&&(f==='all'||photos[i].f===f)).sort((a,b)=>(photos[a].o??99)-(photos[b].o??99));$('grid').innerHTML=shown.map(i=>{const x=photos[i];return `<button class="ph" data-i="${i}"><img class="im" ${ss(x.src,'(max-width:800px) 46vw, 30vw')} alt="${x.t}" loading="lazy" style="aspect-ratio:${x.r}"><span class="cap">${x.t}, ${x.y}</span></button>`}).join('')}
 grid('all');
 $('filt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('filt').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b));grid(b.dataset.f)});
 const ov=$('ov');
 function openOv(html,isPhoto){const en=inMap()&&lang==='en';$('pv').textContent=en?'Previous':'上一张';$('nx').textContent=en?'Next':'下一张';$('cl').textContent=en?'Close':'关闭';$('ovL').textContent='当我在路上时';$('ovB').innerHTML=html;$('pv').style.display=$('nx').style.display=isPhoto?'':'none';ov.classList.add('on');ov.scrollTop=0;document.body.style.overflow='hidden';$('cl').focus()}
 let galId=null,fromGal=false;
 function closeOv(){if(fromGal&&galId){fromGal=false;gallery(galId);return}galId=null;$('ovL').textContent='当我在路上时';ov.classList.remove('on');document.body.style.overflow=''}
-function photo(n){cur=(n+shown.length)%shown.length;const x=photos[shown[cur]];openOv(`<div class="view"><img class="im" src="${x.src}" alt="${cap(x)}"><p class="cap"><span>${cap(x)}</span><span class="g">${x.y}</span><span class="g">${cur+1} / ${shown.length}</span></p></div>`,true)}
+function photo(n){cur=(n+shown.length)%shown.length;const x=photos[shown[cur]];openOv(`<div class="view"><img class="im" id="big" src="${vs(x.src,'m')}" alt="${cap(x)}"><p class="cap"><span>${cap(x)}</span><span class="g">${x.y}</span><span class="g">${cur+1} / ${shown.length}</span></p></div>`,true);const b=$('big');if(b.src.indexOf('.webp')>0){const h=new Image();h.onload=()=>{if($('big')===b)b.src=x.src};h.src=x.src}warm(cur)}
 $('grid').addEventListener('click',e=>{const b=e.target.closest('.ph');if(b){shown=gshown;photo(shown.indexOf(+b.dataset.i))}});
-function text(x){openOv(`<article class="read"><h1>${x.t}</h1><p class="m">${inMap()?wp(x):x.p}, ${x.y}</p>${x.b.map(p=>`<p>${p}</p>`).join('')}${x.img?`<img src="${x.img.src}" alt="${x.t}">`:''}</article>`,false)}
+function text(x){openOv(`<article class="read"><h1>${x.t}</h1><p class="m">${inMap()?wp(x):x.p}, ${x.y}</p>${x.b.map(p=>`<p>${p}</p>`).join('')}${x.img?`<img src="${vs(x.img.src,'m')}" srcset="${vs(x.img.src,'m')} 1280w, ${x.img.src} 1800w" sizes="(max-width:800px) 100vw, 46em" alt="${x.t}" loading="lazy">`:''}</article>`,false)}
 $('wordsIdx').addEventListener('click',e=>{const b=e.target.closest('button');if(b)text(words[+b.dataset.i])});
 $('cl').addEventListener('click',closeOv);
 $('pv').addEventListener('click',()=>photo(cur-1));
@@ -252,14 +255,14 @@ function openSide(id){const h=here(id),l=L[id];
   const cnt=[h.w.length?S[lang].nw(h.w.length):'',h.p.length?S[lang].np(h.p.length):''].filter(Boolean).join(' · ');
   $('sideB').innerHTML=`<button class="ttl" data-g="1"><span>${nm(l)}</span><span class="ar" aria-hidden="true">→</span></button><p class="e">${ys?ys+'<br>':''}${cnt}</p>`+(h.w.length?`<p class="g" style="margin:0 0 8px">${tr('w')}</p><ul>${h.w.map(o=>`<li><button data-w="${o.i}"><span>${wt(o.x)}</span><span class="g">${o.x.y}</span></button></li>`).join('')}</ul>`:'')
    +(h.q.length?`<p class="g" style="margin:0 0 8px">${tr('q')}</p><ul class="ln">${h.q.map(x=>`<li>${x.t}</li>`).join('')}</ul>`:'')
-   +(h.p.length?`${h.w.length||h.q.length?'<div style="height:16px"></div>':''}<div class="th">${(hd=>h.p.map((o,k)=>hd[k]+`<button data-p="${o.i}"><img src="${o.x.src}" alt="${cap(o.x)}" loading="lazy">${note(o.x)?`<span>${note(o.x)}</span>`:''}</button>`).join(''))(heads(h.p,''))}</div>`:'');
+   +(h.p.length?`${h.w.length||h.q.length?'<div style="height:16px"></div>':''}<div class="th">${(hd=>h.p.map((o,k)=>hd[k]+`<button data-p="${o.i}"><img ${ss(o.x.src,'180px')} alt="${cap(o.x)}" loading="lazy">${note(o.x)?`<span>${note(o.x)}</span>`:''}</button>`).join(''))(heads(h.p,''))}</div>`:'');
   side.hidden=false;side.scrollTop=0;side.dataset.l=id}
 $('sideB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){gallery(side.dataset.l);return}if(b.dataset.w)text(words[+b.dataset.w]);else{shown=here(side.dataset.l).p.map(o=>o.i);photo(shown.indexOf(+b.dataset.p))}});
 $('sx').addEventListener('click',()=>M&&M.near());
 $('back').addEventListener('click',()=>M&&M.home());
 function gallery(id){const h=here(id),l=L[id];galId=id;fromGal=false;
   let lastS=null;
-  const hd=heads(h.p,' style="grid-column:1/-1"');const ph=h.p.map((o,k)=>{return hd[k]+`<button class="ph" data-gp="${o.i}"><img class="im" src="${o.x.src}" alt="${cap(o.x)}" loading="lazy">${note(o.x)?`<span class="cap">${note(o.x)}</span>`:''}</button>`}).join('');
+  const hd=heads(h.p,' style="grid-column:1/-1"');const ph=h.p.map((o,k)=>{return hd[k]+`<button class="ph" data-gp="${o.i}"><img class="im" ${ss(o.x.src,'(max-width:800px) 46vw, 30vw')} alt="${cap(o.x)}" loading="lazy">${note(o.x)?`<span class="cap">${note(o.x)}</span>`:''}</button>`}).join('');
   openOv(`<div class="pg" style="max-width:1240px;margin:6vh auto 16vh"><h1>${nm(l)}</h1><p class="m">${yrs(h)}</p>`
    +(h.w.length?`<p class="lab g">${tr('w')}</p><ul class="idx">${h.w.map(o=>`<li><button data-gw="${o.i}"><span class="y">${o.x.y}</span><span class="tt">${wt(o.x)}</span><span class="pl">${wp(o.x)}</span></button></li>`).join('')}</ul>`:'')
    +(h.q.length?`<p class="lab g">${tr('q')}</p><ul class="lines">${h.q.map(x=>`<li><span class="y">${x.y}</span><span class="q">${x.t}</span><span class="pl"></span></li>`).join('')}</ul>`:'')
