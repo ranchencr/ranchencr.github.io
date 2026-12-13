@@ -143,6 +143,13 @@ body.m main,body.m footer{display:none}
 @media(max-width:700px){#side{top:auto;height:52%;width:100%;border-left:0;border-top:1px solid var(--line)}#map.near #back{bottom:calc(52% + 16px)}}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.idx button{grid-template-columns:4em minmax(0,1fr)}.idx .pl{display:none}.lines li{grid-template-columns:4em minmax(0,1fr)}.lines .pl{display:none}.about{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+#gsph{fill:#fff;stroke:#111;stroke-width:.8}#gback{fill:none;stroke:#e2e2e2;stroke-width:.6}#gtint{display:none}
+#rg{position:absolute;left:max(4vw,16px);right:16px;bottom:14px;display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;background:rgba(255,255,255,.85)}
+#rg button{color:var(--grey)}#rg button.on{color:var(--ink)}@media(max-width:700px){#side:not([hidden])~#rg{display:none}}
+#hint{display:none}#map.near #back{display:none}
+#map.names .dot{pointer-events:none}#map.names .nd{fill:#9a9a9a;transition:opacity .6s}#map.names .dot text{font-size:11.5px;transition:opacity .6s}#map.names .dot:hover text,#map.names .dot.on text{opacity:1!important}
+
 </style>
 </head>
 <body>
@@ -191,7 +198,7 @@ const vs=(x,d)=>/^images\/[^/]+\.jpg$/.test(x)?x.replace(/^images\/(.+)\.jpg$/,`
 const ss=(x,sz)=>`src="${vs(x,'s')}" srcset="${vs(x,'s')} 640w, ${vs(x,'m')} 1280w" sizes="${sz}" decoding="async" onerror="${fb(x)}"`;
 const fb=x=>`this.onerror=function(){this.onerror=null;if(location.host!=='ranchencr.github.io')this.src='https://ranchencr.github.io/${x}'};this.removeAttribute('srcset');this.src='${x}'`;
 const warm=n=>{for(const d of[-1,1]){const y=photos[shown[(n+d+shown.length)%shown.length]];if(y){const i=new Image();i.src=vs(y.src,'m')}}};
-const ym=y=>{const[a,b]=String(y||'').split('.');return(+a||0)*100+(+b||0)};function grid(f){gshown=shown=photos.map((x,i)=>i).filter(i=>photos[i].g!==false&&(f==='all'||photos[i].f===f)).sort((a,b)=>ym(photos[b].y)-ym(photos[a].y)||(photos[a].o??99)-(photos[b].o??99));$('grid').innerHTML=shown.map(i=>{const x=photos[i];return `<button class="ph" data-i="${i}"><img class="im" ${ss(x.src,'(max-width:800px) 46vw, 30vw')} alt="${x.t}" loading="lazy" style="aspect-ratio:${x.r}"><span class="cap">${x.t}, ${x.y}</span></button>`}).join('')}
+const ym=y=>{const[a,b]=String(y||'').split('.');return(+a||0)*100+(+b||0)};function grid(f){gshown=shown=photos.map((x,i)=>i).filter(i=>photos[i].g!==false&&(f==='all'||photos[i].f===f)).sort((a,b)=>ym(photos[b].y)-ym(photos[a].y)||(photos[a].o??99)-(photos[b].o??99));$('grid').innerHTML=shown.map(i=>{const x=photos[i];return `<button class="ph" data-i="${i}"><img class="im" ${ss(x.src,'(max-width:800px) 46vw, 30vw')} alt="${x.t}" loading="lazy" style="aspect-ratio:${x.r}"><span class="cap">${x.l&&D.locs[x.l]?(D.locs[x.l].o||D.locs[x.l].e):x.t}, ${x.y}</span></button>`}).join('')}
 grid('all');
 $('filt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('filt').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b));grid(b.dataset.f)});
 const ov=$('ov');
@@ -229,7 +236,101 @@ const L=D.locs,mapEl=$('map'),svgEl=$('msvg'),side=$('side');
 const hh=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');hh();addEventListener('resize',hh);
 const here=id=>({w:words.map((x,i)=>({x,i})).filter(o=>o.x.l===id),p:photos.map((x,i)=>({x,i})).filter(o=>o.x.l===id).sort((a,b)=>mv(b.x.y)-mv(a.x.y)||untag(a.x)-untag(b.x)),q:lines.filter(x=>x.l===id)});
 let M=null;
-async function initMap(){
+window.__EX=new Set(["Democratic Republic of the Congo","Republic of the Congo","Fr. S. and Antarctic Lands","Sao Tome and Principe","Wallis and Futuna Islands","Bir Tawil","Brazilian Island","Clipperton I.","Coral Sea Is.","Belize","Costa Rica","El Salvador","Guatemala","Honduras","Nicaragua","Panama","Mongolia","Mexico","Kazakhstan","Uzbekistan","Turkmenistan","Kyrgyzstan","Tajikistan","Afghanistan","Pakistan","Greenland","Algeria", "American Samoa", "Angola", "Antarctica", "Argentina", "Ashmore and Cartier Is.", "Australia", "Benin", "Bolivia", "Botswana", "Br. Indian Ocean Ter.", "Brazil", "Burkina Faso", "Burundi", "Cabo Verde", "Cameroon", "Central African Rep.", "Chad", "Chile", "Colombia", "Comoros", "Congo", "Cook Is.", "Côte d'Ivoire", "Dem. Rep. Congo", "Djibouti", "Ecuador", "Eq. Guinea","Egypt", "Eritrea", "Ethiopia", "Falkland Is.", "Fiji", "Fr. Polynesia", "Fr. S. Antarctic Lands", "Gabon", "Gambia", "Ghana", "Guam", "Guinea", "Guinea-Bissau", "Guyana", "Heard I. and McDonald Is.", "Indian Ocean Ter.", "Kenya", "Kiribati", "Lesotho", "Liberia", "Libya", "Madagascar", "Malawi", "Mali", "Marshall Is.", "Mauritania", "Mauritius", "Micronesia", "Morocco", "Mozambique", "N. Mariana Is.", "Namibia", "Nauru", "New Caledonia", "New Zealand", "Niger", "Nigeria", "Niue", "Norfolk Island", "Palau", "Papua New Guinea", "Paraguay", "Peru", "Pitcairn Is.", "Rwanda", "S. Geo. and the Is.", "S. Sudan", "Saint Helena", "Samoa", "Senegal", "Seychelles", "Sierra Leone", "Solomon Is.", "Somalia", "Somaliland", "South Africa", "Sudan", "Suriname", "São Tomé and Principe", "Tanzania", "Togo", "Tonga", "Tunisia", "Tuvalu", "Uganda", "Uruguay", "Vanuatu", "Venezuela", "W. Sahara", "Wallis and Futuna Is.", "Zambia", "Zimbabwe", "eSwatini"]);
+async function initGlobe(){
+  if(M)return;M={};const W=()=>svgEl.clientWidth,H=()=>svgEl.clientHeight;
+  let world;try{world=await (await fetch('world.json')).json()}catch(e){return}
+  const geoms=world.objects.countries.geometries.filter(g=>g.id!=='010');
+  const EX=window.__EX;const inG=geoms.filter(g=>!EX.has(g.properties.name)),exG=geoms.filter(g=>EX.has(g.properties.name));
+  const mesh=topojson.mesh(world,{type:'GeometryCollection',geometries:inG}),faint=topojson.mesh(world,{type:'GeometryCollection',geometries:exG});
+  const land=topojson.feature(world,{type:'GeometryCollection',geometries:geoms});
+  const proj=d3.geoOrthographic().clipAngle(90),path=d3.geoPath(proj),back=d3.geoOrthographic().clipAngle(90),bpath=d3.geoPath(back);
+  const svg=d3.select(svgEl),g=d3.select('#mg');g.attr('transform',null);
+  g.html(`<defs><filter id="soft" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.2"/></filter></defs><path id="gsph"></path><g id="gb" transform=""><path id="gback"></path></g><path id="gtint"></path><path id="ggrat"></path><path id="faint"></path><path id="borders"></path><path id="dash"></path>`);
+  const grat=d3.geoGraticule10();
+  const feats=topojson.feature(world,{type:'GeometryCollection',geometries:geoms}).features;
+  const vis=window.__MK==='tint'?{type:'FeatureCollection',features:feats.filter(f=>Object.values(L).some(l=>d3.geoContains(f,l.c)))}:null;
+  const ids=Object.keys(L).filter(id=>{const h=here(id);return h.w.length+h.p.length+h.q.length});
+  const dots=d3.select('#dots').selectAll('g').data(ids).join('g').attr('class','dot').attr('tabindex',0).attr('role','button')
+    .html(id=>{const c=L[id].col||'#111',mk=window.__MK||'dot';
+      const m=mk==='glow'?`<circle r="7" style="fill:${c};opacity:.22;filter:url(#soft)"></circle><circle r="1.8" style="fill:${c}"></circle>`
+       :mk==='name'?`<circle class="nd" r="1.4"></circle>`
+       :mk==='tint'?`<circle r="1.7" style="fill:#111"></circle>`
+       :`<circle class="c" r="2.6" style="fill:${c}"></circle>`;
+      return `<circle class="h" r="16"></circle>${m}<text class="lb" x="8" y="4"></text>`});
+  if(window.__MK==='name')mapEl.classList.add('names');
+  dots.select('text.lb').text(id=>nm(L[id]));M.dots=dots;
+  const pc=id=>here(id).p.length+here(id).w.length*5,ord=ids.slice().sort((a,b)=>pc(b)-pc(a));
+  const pick=(sep,s0=[])=>{const s=s0.slice();for(const id of ord)if(!s.includes(id)&&s.every(o=>d3.geoDistance(L[o].c,L[id].c)*180/Math.PI>=sep))s.push(id);return s};
+  const LV=[[3.6,1.9],[1.7,.8],[0,0]].map(([a,b])=>{const p1=pick(a),p2=pick(b,p1);return{p:new Set(p1),s:new Set(p2.filter(x=>!p1.includes(x)))}});
+  if(window.__MK==='name')dots.select('text.lb').attr('x',0).attr('y',4).attr('text-anchor','middle');
+  let SHOW=new Set(),lastLay=0;const tw={};
+  // 按屏幕上的实际位置排地名：重要的先放，会压到已放的就只留一个小灰点；只在停下来（或每 2 秒）重排一次，配合淡入淡出，不会闪
+  // 已经显示的地名优先保留（只有真的压到才让位），新地名要有更宽的空位才出现，这样转动时不会来回闪
+  const POS={};const CAND=[[0,4,'middle'],[6,4,'start'],[-6,4,'end'],[0,-7,'middle'],[0,15,'middle']];
+  const layout=()=>{const c=[-rot[0],-rot[1]],boxes=[],s=new Set(),rank=id=>(SHOW.has(id)?0:1e4)+ord.indexOf(id);
+    // 先占住所有地点本身的位置，地名不压别的点
+    ids.forEach(id=>{if(d3.geoDistance(L[id].c,c)<1.52){const p=proj(L[id].c);boxes.push([p[0]-2,p[1]-2,p[0]+2,p[1]+2,id])}});
+    for(const id of ord.slice().sort((a,b)=>rank(a)-rank(b))){if(d3.geoDistance(L[id].c,c)>1.5)continue;const p=proj(L[id].c),keep=SHOW.has(id),m=keep?-4:(k>2?5:9);
+      const w=tw[id]||(tw[id]=dots.filter(d=>d===id).select('text.lb').node().getComputedTextLength()||30);
+      const cands=keep&&POS[id]?[POS[id],...CAND]:CAND;let ok=null;
+      for(const cd of cands){const[dx,dy,a]=cd,x0=a==='start'?p[0]+dx:a==='end'?p[0]+dx-w:p[0]+dx-w/2,b=[x0-m,p[1]+dy-11-m/2,x0+w+m,p[1]+dy+2+m/2];
+        if(boxes.some(o=>o[4]!==id&&b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]))continue;ok=cd;boxes.push([x0-1,p[1]+dy-11,x0+w+1,p[1]+dy+2]);break}
+      if(ok){s.add(id);POS[id]=ok}}
+    SHOW=s};
+  let rot=[-100,-30,0],k=1,spin=true,last=performance.now();
+  const R=()=>Math.min(W(),H())/2-24;
+  let ox=null,oy=null;const tgt=()=>{const so=!side.hidden;return[so&&W()>700?(W()-Math.min(380,W()))/2:W()/2,so&&W()<=700?H()*.25:H()/2]};
+  const draw=()=>{const r=R()*k,[tx,ty]=tgt();if(ox===null){ox=tx;oy=ty}proj.translate([ox,oy]).scale(r).rotate(rot);
+    back.translate([ox,oy]).scale(r).rotate([rot[0]+180,-rot[1],-rot[2]]);
+    d3.select('#gb').attr('transform',`translate(${2*ox} 0) scale(-1 1)`);
+    d3.select('#gback').attr('d',window.__BACK?bpath(faint)+bpath(mesh):null);
+    d3.select('#gsph').attr('d',path({type:'Sphere'}));d3.select('#gtint').attr('d',vis?path(vis):null);d3.select('#ggrat').attr('d',window.__GRAT?path(grat):null);
+    d3.select('#borders').attr('d',path(mesh));d3.select('#faint').attr('d',path(faint));d3.select('#dash').attr('d',path({type:'MultiLineString',coordinates:world.dash||[]}));
+    const c=[-rot[0],-rot[1]];const shown=[];
+    dots.attr('transform',id=>{const vis=d3.geoDistance(L[id].c,c)<Math.PI/2-.05;const p=proj(L[id].c);this;return vis?`translate(${p[0]},${p[1]})`:'translate(-999,-999)'})
+      .style('display',id=>d3.geoDistance(L[id].c,c)<Math.PI/2-.05?null:'none');
+    if(window.__MK==='name'){layout();dots.each(function(id){if(this.style.display==='none')return;const t=this.querySelector('text.lb');
+      const a=d3.geoDistance(L[id].c,c)*180/Math.PI,f=a<62?1:Math.max(0,(86-a)/24);const P=SHOW.has(id),q=POS[id];if(P&&q){t.setAttribute('x',q[0]);t.setAttribute('y',q[1]);t.setAttribute('text-anchor',q[2])}t.style.opacity=P?f.toFixed(2):'0';this.querySelector('.nd').style.opacity=(P&&q&&q[0]===0&&q[1]===4)?0:f.toFixed(2)});
+}
+    else{    // 标签避让
+    const boxes=[];dots.each(function(id){const t=this.querySelector('text.lb');if(this.style.display==='none'){return}const p=proj(L[id].c);boxes.push([p[0]-4,p[1]-4,p[0]+4,p[1]+4])});
+    const hit=b=>boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
+    dots.each(function(id){if(this.style.display==='none')return;const t=this.querySelector('text.lb'),p=proj(L[id].c),w=t.getComputedTextLength()||30;let ok=0;
+      for(const[dx,dy,a]of[[8,4,'start'],[-8,4,'end'],[0,-8,'middle'],[0,15,'middle']]){const x0=a==='start'?p[0]+dx:a==='end'?p[0]+dx-w:p[0]-w/2,b=[x0-1,p[1]+dy-11,x0+w+1,p[1]+dy+2];if(!hit(b)){boxes.push(b);t.setAttribute('x',dx);t.setAttribute('y',dy);t.setAttribute('text-anchor',a);ok=1;break}}
+      t.style.visibility=ok?'':'hidden'});}
+    mapEl.classList.toggle('near',k>2.2)};
+  M.draw=draw;
+  let lastAct=performance.now();const act=()=>{lastAct=performance.now()};['pointerdown','wheel','touchstart'].forEach(ev=>svgEl.addEventListener(ev,act,{passive:true}));
+  const tick=t=>{const dt=t-last;last=t;if(!spin&&side.hidden&&k<1.6&&t-lastAct>4000&&!M.flying)spin=true;const[tx,ty]=tgt();let mv2=false;if(ox!==null&&(Math.abs(tx-ox)>.5||Math.abs(ty-oy)>.5)){const e=Math.min(1,dt/180);ox+=(tx-ox)*e;oy+=(ty-oy)*e;mv2=true}if(spin&&!matchMedia('(prefers-reduced-motion: reduce)').matches){rot[0]+=dt*.004;draw()}else if(mv2)draw();requestAnimationFrame(tick)};requestAnimationFrame(tick);
+  let r0,p0;svg.call(d3.drag().clickDistance(8).on('start',e=>{spin=false;r0=rot.slice();p0=[e.x,e.y]}).on('drag',e=>{const s=70/(R()*k)*1.6;rot=[r0[0]+(e.x-p0[0])*s,Math.max(-85,Math.min(85,r0[1]-(e.y-p0[1])*s)),0];draw()}));
+  svg.on('wheel',e=>{e.preventDefault();spin=false;k=Math.max(.8,Math.min(14,k*Math.exp(-e.deltaY*.0015)));draw()},{passive:false});
+  // 双指缩放
+  let pd=0;svgEl.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pd){k=Math.max(.8,Math.min(14,k*d/pd));draw()}pd=d;spin=false}},{passive:true});svgEl.addEventListener('touchend',()=>pd=0);
+  const fly=(c,kk,dur,after)=>{spin=false;M.flying=1;lastAct=performance.now()+dur;const r1=rot.slice(),r2=[-c[0],-c[1],0],k1=k,ir=d3.interpolate(r1,r2);if(Math.abs(r2[0]-r1[0])>180)r2[0]+=r2[0]>r1[0]?-360:360;const i2=d3.interpolate(r1,r2);
+    d3.transition().duration(dur).tween('r',()=>t=>{rot=i2(t);k=k1+(kk-k1)*t;draw()}).on('end',()=>{M.flying=0;after&&after()}).on('interrupt',()=>{M.flying=0})};
+  const landAt=id=>{dots.classed('on',d=>d===id);fly(L[id].c,W()>700?5:4,1800);openSide(id)};
+  dots.on('click',(e,id)=>{e.stopPropagation();if(side.dataset.l===id&&!side.hidden)gallery(id);else landAt(id)});
+  // 点附近也算：找离点击处最近的、看得见的地名（40px 以内）；都不近就转到那里并放大一点
+  svg.on('click',e=>{if(e.defaultPrevented)return;const[px,py]=d3.pointer(e,svgEl),c=[-rot[0],-rot[1]];let best=null,bd=40;
+    ids.forEach(id=>{if(d3.geoDistance(L[id].c,c)>Math.PI/2-.05)return;if(window.__MK==='name'){const el=dots.filter(d=>d===id).select('text.lb').node();if(el&&+el.style.opacity<.3)return}
+      const p=proj(L[id].c),d=Math.hypot(p[0]-px,p[1]-py);if(d<bd){bd=d;best=id}});
+    if(best){if(side.dataset.l===best&&!side.hidden)gallery(best);else landAt(best);return}
+    const ll=proj.invert([px,py]);if(ll&&!isNaN(ll[0])){side.hidden=true;dots.classed('on',false);fly(ll,Math.min(k*1.8,10),1000)}});
+  M.home=()=>{dots.classed('on',false);side.hidden=true;fly([-rot[0],-rot[1]],1,1200,()=>{spin=true})};
+  M.near=()=>{dots.classed('on',false);side.hidden=true;fly([-rot[0],-rot[1]],Math.min(k,2),900)};
+  M.fit=draw;new ResizeObserver(draw).observe(svgEl);
+  // 地区：转到那里
+  const RG=[['East Asia',[112,33],2.2],['Europe',[12,50],2.6],['North America',[-76,42],2.4],['World',null,1]];
+  const nav=document.createElement('nav');nav.id='rg';mapEl.appendChild(nav);
+  nav.innerHTML=RG.map((r,i)=>`<button class="t" data-r="${i}">${r[0]}</button>`).join('');
+  nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();nav.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));const r=RG[+b.dataset.r];side.hidden=true;if(r[1])fly(r[1],r[2],1600);else M.home()});
+  if(window.__START)rot=window.__START.slice();
+  draw()}
+
+async function initMap(){window.__BACK=1;window.__MK='name';document.body.classList.add('gl');return initGlobe()}
+
+async function initFlat(){
   if(M)return;if(!window.d3||!window.topojson){$('hint').textContent=tr('fail');return}
   M={};const W=()=>svgEl.clientWidth,H=()=>svgEl.clientHeight;
   let world;try{world=await (await fetch('world.json')).json()}catch(e){$('hint').textContent=tr('fail');return}
