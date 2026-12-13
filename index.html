@@ -217,10 +217,11 @@ const yrs=h=>[...new Set([...h.w,...h.p].map(o=>o.x.y).concat(h.q.map(x=>x.y)).f
 /* 照片分组：去过多次的地方先按“年.月”分（新的在前），再按子文件夹 */
 const heads=(list,st)=>{const multi=new Set(list.map(o=>o.x.y)).size>1;let ly=null,ls=null;return list.map(o=>{const y=o.x.y;let sb=subOf(o.x);if(sb===y)sb='';let h='';
   if(multi&&y!==ly){h+=`<p class="sub yr"${st}>${y}</p>`;ly=y;ls=null}
-  if(sb&&sb!==ls)h+=`<p class="sub"${st}>${sb}</p>`;ls=sb;return h})};
+  if(sb&&sb!==ls)h+=`<p class="sub"${st}>${sb}</p>`;else if(!sb&&ls)h+=`<p class="sub"${st}>&nbsp;</p>`;ls=sb;return h})};
+const untag=x=>{const s=subOf(x);return s&&s!==x.y?0:1};  // 有子文件夹（tag）的照片在前，散照片在后
 const L=D.locs,mapEl=$('map'),svgEl=$('msvg'),side=$('side');
 const hh=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');hh();addEventListener('resize',hh);
-const here=id=>({w:words.map((x,i)=>({x,i})).filter(o=>o.x.l===id),p:photos.map((x,i)=>({x,i})).filter(o=>o.x.l===id).sort((a,b)=>mv(b.x.y)-mv(a.x.y)||a.x.k-b.x.k),q:lines.filter(x=>x.l===id)});
+const here=id=>({w:words.map((x,i)=>({x,i})).filter(o=>o.x.l===id),p:photos.map((x,i)=>({x,i})).filter(o=>o.x.l===id).sort((a,b)=>mv(b.x.y)-mv(a.x.y)||untag(a.x)-untag(b.x)),q:lines.filter(x=>x.l===id)});
 let M=null;
 async function initMap(){
   if(M)return;if(!window.d3||!window.topojson){$('hint').textContent=tr('fail');return}
