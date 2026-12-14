@@ -167,11 +167,13 @@ $('ss').onclick=async()=>{if(!blob){$('stime').textContent='先录一段';return
   await db.set('sounds',sounds);$('so').classList.remove('on');drawCols()};
 drawCols();
 // 账号（配置了云才出现）
-if(Cloud.on){$('acct').hidden=false;$('ph2').value=prof.handle||'';
+const LQ=new URLSearchParams(location.search).get('login');
+// 账号区不对外显示：只有已登录、刚点开登录链接，或地址带 ?login 时才出现
+if(Cloud.on&&(LQ!==null||Cloud.user()||location.hash.includes('access_token'))){$('acct').hidden=false;$('ph2').value=prof.handle||'';
   $('ph2').onchange=async()=>{prof.handle=$('ph2').value.trim().toLowerCase();await db.set('profile',prof)};
   const st=()=>{const u=Cloud.user();$('cst').textContent=u?`已登录：${u.email}`:'没登录：内容只在这台设备上';$('mylink').hidden=!(u&&prof.handle);$('mylink').href='mine.html?u='+encodeURIComponent(prof.handle||'');$('mylink').textContent='我的公开页面'};st();
   const run=async(f,msg)=>{try{$('cst').textContent='……';await f();st();if(msg)$('cst').textContent=msg}catch(e){$('cst').textContent='出错了：'+e.message}};
-  $('bcode').onclick=()=>run(()=>Cloud.sendCode($('em').value.trim()),'登录链接已发到邮箱，在这台设备上点开它');
+  $('bcode').onclick=()=>run(()=>Cloud.sendCode($('em').value.trim(),LQ==='new'),'登录链接已发到邮箱，在这台设备上点开它');
   const land=async href=>{try{if(await Cloud.fromLink(href)){history.replaceState(null,'',location.pathname);st();$('cst').textContent='登录好了：'+Cloud.user().email;$('acct').scrollIntoView()}}catch(e){$('cst').textContent='登录失败：'+e.message}};
   if(location.hash.includes('access_token'))land(location.href);
   const capApp=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(capApp)capApp.addListener('appUrlOpen',e=>land(e.url));
