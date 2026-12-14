@@ -7,6 +7,7 @@ create table if not exists profiles (
   handle text unique not null check (handle ~ '^[a-z0-9_-]{2,30}$'),  -- 页面地址：/?u=handle
   name text, title text, line text, about text,
   cols text[] not null default '{}',          -- 自己加的可选栏目，比如 {sounds}
+  ideas jsonb default '[]',                   -- 后台里点了“想要”的小人场景建议
   public boolean not null default true,
   updated_at timestamptz not null default now()
 );
@@ -31,6 +32,7 @@ create table if not exists reports (
   created_at timestamptz default now()
 );
 
+alter table profiles add column if not exists ideas jsonb default '[]';
 alter table profiles enable row level security;
 alter table photos  enable row level security;
 alter table words   enable row level security;
