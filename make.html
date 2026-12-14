@@ -12,89 +12,124 @@
 @font-face{font-family:"EB Garamond";font-display:swap;size-adjust:110%;src:url(fonts/eb-garamond-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2018-2019}
 @font-face{font-family:"Noto Serif SC W";font-display:swap;src:url(fonts/noto-serif-sc.woff2) format("woff2")}
 :root{--ink:#111;--grey:#8a8a8a;--line:#e8e8e8}
-*{box-sizing:border-box}
-body{margin:0;background:#fff;color:var(--ink);font:15px/1.6 "EB Garamond","Noto Serif SC W","Songti SC",STSong,serif;-webkit-font-smoothing:antialiased;padding:0 max(4vw,16px) 120px}
-a,button{color:inherit;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:none}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.6 "EB Garamond","Noto Serif SC W","Songti SC",STSong,serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a,button{color:inherit;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:none;text-align:left}
 button:hover,a:hover{text-decoration:underline;text-underline-offset:3px}
+button:focus-visible,a:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
 .g{color:var(--grey)}
-header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:calc(28px + env(safe-area-inset-top)) 0 40px;flex-wrap:wrap}
-header nav{display:flex;gap:22px}
-input,textarea{font:inherit;color:inherit;border:0;border-bottom:1px solid var(--line);background:none;padding:4px 0;width:100%;outline:none;border-radius:0}
-input:focus,textarea:focus{border-color:var(--ink)}
-textarea{resize:vertical;min-height:40vh;line-height:1.8}
-.prof{display:grid;grid-template-columns:5em 1fr;gap:6px 16px;max-width:34em;margin-bottom:48px}
-.prof label{color:var(--grey);padding-top:4px}
-section{margin-bottom:56px}
-.lab{color:var(--grey);margin:0 0 14px}
-.idx{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.idx li button{display:grid;grid-template-columns:5.5em 1fr auto;gap:16px;width:100%;text-align:left;padding:10px 0;border-bottom:1px solid var(--line)}
-.place{margin:26px 0 8px;display:flex;gap:10px;align-items:baseline}
-.th{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
-.th button{position:relative;aspect-ratio:1;overflow:hidden;background:#f4f4f4}
-.th img{width:100%;height:100%;object-fit:cover;display:block}
-.th button.pick::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 2px var(--ink)}
-.th button.sel img{opacity:.35}
-.th button.sel::before{content:"";position:absolute;right:6px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--ink);z-index:1}
 [hidden]{display:none!important}
-.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:14px max(4vw,16px) calc(14px + env(safe-area-inset-bottom));display:flex;gap:22px;align-items:baseline;flex-wrap:wrap;z-index:5}
-.bar .n{margin-right:auto;color:var(--grey)}
-.plus{position:fixed;right:max(4vw,16px);bottom:calc(24px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;border:1px solid var(--ink);background:#fff;font-size:28px;line-height:48px;text-align:center;z-index:4}
-.plus:hover{text-decoration:none;background:#f6f6f6}
-.menu{position:fixed;right:max(4vw,16px);bottom:calc(88px + env(safe-area-inset-bottom));background:#fff;border:1px solid var(--line);padding:10px 18px;display:none;flex-direction:column;gap:8px;z-index:4}
-.menu.on{display:flex}
-.ov{position:fixed;inset:0;background:#fff;z-index:9;display:none;overflow:auto;padding:calc(24px + env(safe-area-inset-top)) max(4vw,16px) 40px}
-.ov.on{display:block}
-.ov .top{display:flex;justify-content:space-between;margin-bottom:28px;gap:22px}
-.ov .top span{display:flex;gap:22px}
-.ov .f{max-width:40em;margin:0 auto;display:flex;flex-direction:column;gap:18px}
-.sug{list-style:none;margin:0;padding:0}
-.sug li button{padding:6px 0;width:100%;text-align:left}
-.scn{list-style:none;padding:0;margin:0;columns:2 16em}
-.scn li{break-inside:avoid;padding:2px 0}
-#prog{min-height:1.6em}
-.cols label{display:flex;gap:10px;align-items:baseline;padding:4px 0;cursor:pointer}
-.cols input{width:auto}
-#rec{border:1px solid var(--ink);border-radius:50%;width:72px;height:72px;align-self:center}
-#rec.on{background:var(--ink);color:#fff}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px 22px;padding:calc(28px + env(safe-area-inset-top)) max(4vw,16px) 0;flex-wrap:wrap}
+header nav{display:flex;gap:6px 22px;flex-wrap:wrap}
+input,textarea{font:inherit;font-size:16px;color:inherit;border:0;border-bottom:1px solid var(--line);background:none;padding:4px 0;width:100%;outline:none;border-radius:0}
+input:focus,textarea:focus{border-color:var(--ink)}
+/* 左边索引，右边按网站的样子看 */
+.two{display:grid;grid-template-columns:13em minmax(0,1fr);gap:4vw;padding:48px max(4vw,16px) 140px}
+#idx{position:sticky;top:24px;align-self:start;display:flex;flex-direction:column;max-height:calc(100vh - 48px);overflow:auto;padding-bottom:20px}
+#idx .y{color:var(--grey);margin-top:18px}
+#idx button{padding:1px 0}
+#idx .on{text-decoration:underline;text-underline-offset:4px}
+#idx .n{color:var(--grey);font-size:13px}
+.back{display:none;margin-bottom:24px}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr);padding-top:36px}#idx{position:static;max-height:none;font-size:17px}#idx button{padding:4px 0}
+  body.open #idx{display:none}body:not(.open) #det{display:none}.back{display:inline-block}}
+#prog{margin:0 0 20px;max-width:40em}#prog:empty{margin:0}
+.vh{display:flex;gap:6px 22px;align-items:baseline;flex-wrap:wrap;margin-bottom:28px}
+.vh .t{font-size:20px}
+.vh .r{margin-left:auto;display:flex;gap:22px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3.6vw 2vw}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 10px}}
+.ph{display:block;width:100%;text-align:center}
+.ph .im{aspect-ratio:4/5;display:flex;align-items:flex-end;justify-content:center}
+.ph img{max-width:100%;max-height:100%;display:block}
+.ph .cap{color:var(--grey);font-size:13px;margin-top:6px;min-height:1.4em}
+.ph:hover{text-decoration:none}
+.ph.sel img{opacity:.35}
+.ph.sel .cap{color:var(--ink)}
+.ph.pick .cap::after{content:" · 在画廊";color:var(--ink)}
+.sub{color:var(--grey);margin:56px 0 12px}
+.idx2{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.idx2 li>button{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:16px;width:100%;padding:10px 0;border-bottom:1px solid var(--line)}
 .empty{color:var(--grey)}
+/* 设置 */
+.set{display:flex;flex-direction:column;gap:56px;max-width:40em}
+.prof{display:grid;grid-template-columns:5em minmax(0,1fr);gap:6px 16px}
+.prof label{color:var(--grey);padding-top:4px}
+.lab{margin:0 0 14px}
+.scn{list-style:none;padding:0;margin:0;columns:2 14em}
+.scn li{break-inside:avoid;padding:2px 0}
+.cols label{display:flex;gap:10px;align-items:baseline;padding:4px 0;cursor:pointer}
+.cols input,.scn input{width:auto}
+details summary{cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+/* 选中照片后的操作 */
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:14px max(4vw,16px) calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px 22px;align-items:baseline;flex-wrap:wrap;z-index:5}
+.bar .n{margin-right:auto;color:var(--grey)}
+/* 全屏的写、录音、地点、添加 */
+.ov{position:fixed;inset:0;background:#fff;z-index:9;display:none;overflow:auto;padding:calc(28px + env(safe-area-inset-top)) max(4vw,16px) 40px}
+.ov.on{display:block}
+.ov .top{display:flex;justify-content:space-between;margin-bottom:40px;gap:22px}
+.ov .top span{display:flex;gap:22px}
+.ov .f{max-width:36em;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+#wo input,#so input,#po input{border-bottom-color:transparent}
+#wo input:focus,#so input:focus,#po input:focus{border-bottom-color:var(--line)}
+#wtitle{font-size:20px}
+textarea{resize:none;min-height:55vh;line-height:1.9;border:0}
+.menu{background:rgba(255,255,255,.97)}
+.menu.on{display:block}
+.menu .f{padding-top:18vh;gap:22px;font-size:20px;align-items:flex-start}
+.sug{list-style:none;margin:0;padding:0}
+.sug li button{padding:6px 0;width:100%}
+#rec{border:1px solid var(--ink);border-radius:50%;width:72px;height:72px;align-self:center;text-align:center}
+#rec.on{background:var(--ink);color:#fff}
 </style>
 </head>
 <body>
-<header><span>我的 <span class="g">当我在路上时</span></span><nav><a href="mine.html">看我的页面</a></nav></header>
+<header><span><span id="hn">我的</span> <span class="g" id="ht">当我在路上时</span></span><nav><a href="mine.html" id="see">看网站</a><button id="plus">+ 添加</button><button data-v="set">设置</button></nav></header>
 
-<div class="prof">
-  <label for="pn">名字</label><input id="pn" placeholder="你的名字">
-  <label for="pt">标题</label><input id="pt" placeholder="当我在路上时">
-  <label for="pl">一句话</label><input id="pl" placeholder="生活的漫游者。">
-  <label for="pa">关于</label><input id="pa" placeholder="关于你，几句话">
+<div class="two">
+<aside id="idx"></aside>
+<main id="det">
+  <button class="back g" id="back">← 全部</button>
+  <p id="prog" class="g"></p>
+  <div id="view"></div>
+  <!-- 写下的 -->
+  <section data-show="words"><div class="vh"><span class="t">写下的</span><span class="r"><button id="wnew">写一段</button></span></div><ul class="idx2" id="wl"></ul></section>
+  <!-- 照片（全部 / 某个地点 / 没有地点） -->
+  <section data-show="photos"><div id="ph"></div><div id="pw"></div></section>
+  <!-- 听见的 -->
+  <section data-show="sounds" id="snd"><div class="vh"><span class="t">听见的</span></div><ul class="idx2" id="sl"></ul></section>
+  <!-- 设置 -->
+  <section data-show="set" class="set">
+    <div><p class="lab">首页</p><div class="prof">
+      <label for="pn">名字</label><input id="pn" placeholder="你的名字">
+      <label for="pt">标题</label><input id="pt" placeholder="当我在路上时">
+      <label for="pl">一句话</label><input id="pl" placeholder="生活的漫游者。">
+      <label for="pa">关于</label><input id="pa" placeholder="关于你，几句话"></div></div>
+    <div><p class="lab">栏目 <span class="g">· 写下的、看见的、去过的、关于一直都在</span></p><div class="cols" id="cols"></div></div>
+    <div id="ideas" hidden><p class="lab">小人的新场景 <span class="g">· 你去了新地方，勾上“想要”，我再画</span></p><ul class="scn" id="il"></ul></div>
+    <details><summary><span id="scn-n">小人会做的事</span> <span class="g">· 展开</span></summary><ul class="scn" id="sc" style="margin-top:14px"></ul></details>
+    <div id="acct" hidden><p class="lab">账号 <span class="g">· 登录后，网站和 app 用同一份内容，改动自动同步</span></p>
+      <div class="prof"><label for="ph2">页面地址</label><input id="ph2" placeholder="比如 xiaolin（只用小写字母、数字）">
+      <label for="em">邮箱</label><input id="em" type="email" placeholder="登录链接会发到这里"></div>
+      <p style="display:flex;gap:22px;flex-wrap:wrap;margin-top:18px"><button id="bcode">发登录链接</button><button id="bsync">同步到网上</button><a id="mylink" class="g" hidden></a><button id="bout" class="g">退出</button><button id="bdelacct" class="g">删除账号</button></p><p id="cst" class="g"></p></div>
+    <p><button id="wipe" class="g">清空这台设备上的内容</button></p>
+  </section>
+</main>
 </div>
-<p id="prog" class="g"></p>
 
-<section><p class="lab">写下的</p><ul class="idx" id="wl"></ul></section>
-<section><p class="lab">看见的 <span class="g">· 点一下选中；黑框是放进画廊的（最多 6 张，不选就自动挑）</span></p><div id="ph"></div></section>
-<section id="snd" hidden><p class="lab">听见的</p><ul class="idx" id="sl"></ul></section>
-<section><p class="lab">栏目 <span class="g">· 写下的、看见的、去过的、关于一直都在；下面这些可以自己加</span></p><div class="cols" id="cols"></div></section>
-<section><p class="lab">小人会做的事 <span class="g">· 按你的照片和地点生成</span></p><ul class="scn" id="sc"></ul></section>
-<section id="ideas" hidden><p class="lab">小人的新场景 <span class="g">· 你去了新地方，可以给小人加新的场景；勾上“想要”，我再画</span></p><ul class="scn" id="il"></ul></section>
-<section id="acct" hidden><p class="lab">账号和同步 <span class="g">· 登录后，网站和 app 用的是同一份内容</span></p>
-  <div class="prof"><label for="ph2">页面地址</label><input id="ph2" placeholder="比如 xiaolin（只用小写字母、数字）">
-  <label for="em">邮箱</label><input id="em" type="email" placeholder="登录链接会发到这里"></div>
-  <p style="display:flex;gap:22px;flex-wrap:wrap"><button id="bcode">发登录链接</button><button id="bsync">同步到网上</button><a id="mylink" class="g" hidden></a><button id="bout" class="g">退出</button><button id="bdelacct" class="g">删除账号</button></p><p id="cst" class="g"></p></section>
-<p><button id="wipe" class="g">清空这台设备上的内容</button></p>
-
-<button class="plus" id="plus" aria-label="添加">+</button>
-<div class="menu" id="menu"><button id="mw">写一段</button><button id="mp">从相册添加照片</button><button id="ms" hidden>录一段声音</button></div>
+<div class="ov menu" id="menu"><div class="f"><button id="mw">写一段</button><button id="mp">从相册添加照片</button><button id="ms" hidden>录一段声音</button><button id="mx" class="g" style="font-size:15px;margin-top:20px">取消</button></div></div>
 <input type="file" id="fi" accept="image/*" multiple hidden>
 
-<div class="bar" id="bar" hidden><span class="n" id="bn"></span><button id="bpick">放进 / 移出画廊</button><button id="bplace">设定地点</button><button id="bdel">删除</button><button id="bx">取消</button></div>
+<div class="bar" id="bar" hidden><span class="n" id="bn"></span><button id="bpick">放进 / 移出画廊</button><button id="bplace">改地点</button><button id="bdel">删除</button><button id="bx" class="g">取消</button></div>
 
-<div class="ov" id="wo"><div class="top"><span class="g" id="wt">写一段</span><span><button id="wdel" class="g">删除</button><button id="wx">取消</button><button id="ws">发布</button></span></div>
-  <div class="f"><input id="wtitle" placeholder="标题"><div><input id="wplace" placeholder="地点（输入城市名）" autocomplete="off"><ul class="sug" id="wsug"></ul></div><input id="wdate" type="month"><textarea id="wbody" placeholder="写下来……"></textarea></div></div>
+<div class="ov" id="wo"><div class="top"><span><button id="wx" class="g">取消</button><span class="g" id="wt">写一段</span></span><span><button id="wdel" class="g">删除</button><button id="ws">发布</button></span></div>
+  <div class="f"><input id="wtitle" placeholder="标题"><div><input id="wplace" placeholder="地点" autocomplete="off"><ul class="sug" id="wsug"></ul></div><input id="wdate" type="month" class="g"><textarea id="wbody" placeholder="写下来……"></textarea></div></div>
 
-<div class="ov" id="so"><div class="top"><span class="g">录一段声音</span><span><button id="sx">取消</button><button id="ss">发布</button></span></div>
+<div class="ov" id="so"><div class="top"><span><button id="sx" class="g">取消</button><span class="g">录一段声音</span></span><span><button id="ss">发布</button></span></div>
   <div class="f"><input id="stitle" placeholder="这是什么声音（比如：清晨的鸽子）"><div><input id="splace" placeholder="地点" autocomplete="off"><ul class="sug" id="ssug"></ul></div><button id="rec">录音</button><p class="g" id="stime" style="text-align:center;margin:0">最长 3 分钟</p><audio id="sprev" controls hidden style="width:100%"></audio></div></div>
 
-<div class="ov" id="po"><div class="top"><span class="g">设定地点</span><span><button id="px">取消</button></span></div>
+<div class="ov" id="po"><div class="top"><span><button id="px" class="g">取消</button><span class="g">改地点</span></span></div>
   <div class="f"><input id="pq" placeholder="输入城市名，比如 Kyoto、巴黎、拉萨" autocomplete="off"><ul class="sug" id="psug"></ul></div></div>
 
 <script src="lib/exifr-lite.umd.js"></script>
@@ -107,23 +142,62 @@ const $=id=>document.getElementById(id),{db,esc}=Mine;
 let P=[],ps=[],words=[],sel=new Set(),editing=null,wplace=null;
 const prof=(await db.get('profile'))||{};
 for(const [id,k] of [['pn','name'],['pt','title'],['pl','line'],['pa','about']]){$(id).value=prof[k]||'';$(id).addEventListener('change',async()=>{prof[k]=$(id).value.trim();await db.set('profile',prof)})}
-const urls=new Map();const thumb=p=>{if(!urls.has(p.id))urls.set(p.id,URL.createObjectURL(p.s));return urls.get(p.id)};
+const urls=new Map();const img=(p,k)=>{const key=p.id+k;if(!urls.has(key))urls.set(key,URL.createObjectURL(p[k]||p.s));return urls.get(key)};
+const thumb=p=>img(p,innerWidth>700?'m':'s');
 async function load(){P=await Mine.places();ps=(await db.all()).sort((a,b)=>(b.t||0)-(a.t||0));words=(await db.get('words'))||[];draw()}
 const ym=t=>{const d=new Date(t);return d.getFullYear()+'.'+(d.getMonth()+1)};
+// 现在看的是哪一块：all 全部照片 / words / sounds / set / none 没地点 / 地点编号
+let view='all',open=false;
+const BASE=['tree','sky','ground','think','rest','rest2','write','photo','talk','listen','coffee','help','subway','dance','concert','airport','family'];
 function draw(){
-  $('wl').innerHTML=words.length?words.map((w,i)=>`<li><button data-w="${i}"><span>${esc(w.y||'')}</span><span>${esc(w.t||'无题')}</span><span class="g">${esc(w.pn||'')}</span></button></li>`).join(''):'<li class="empty" style="padding:10px 0">还没有。点右下角 + 写一段。</li>';
-  const groups={};ps.forEach(p=>{const k=p.place??'none';(groups[k]=groups[k]||[]).push(p)});
-  const keys=Object.keys(groups).sort((a,b)=>a==='none'?-1:b==='none'?1:(groups[b][0].t||0)-(groups[a][0].t||0));
-  $('ph').innerHTML=ps.length?keys.map(k=>{const g=groups[k];const nm=k==='none'?'还没有地点':esc(P[k][0]);const when=[...new Set(g.filter(p=>p.t).map(p=>ym(p.t)))].slice(0,3).join(', ');const gs=g.filter(p=>p.guess).length;
-    return `<p class="place"><span>${nm}</span><span class="g">${when}${k==='none'?' · 选中后点“设定地点”':''}${gs?` · ${gs} 张没有位置，按拍摄时间放在这里；不对就选中后改`:''}</span></p><div class="th">${g.map(p=>`<button data-p="${p.id}" class="${p.pick?'pick':''} ${sel.has(p.id)?'sel':''}"><img src="${thumb(p)}" alt="" loading="lazy"></button>`).join('')}</div>`}).join(''):'<p class="empty">还没有照片。点右下角 + 从相册添加。</p>';
-  const why=Mine.scenesFor(ps,P);$('sc').innerHTML=Object.entries(why).map(([k,r])=>`<li>${Mine.SCN[k]} <span class="g">· ${esc(r)}</span></li>`).join('');
-  $('bar').hidden=!sel.size;$('bn').textContent=`选了 ${sel.size} 张`;$('plus').style.display=sel.size?'none':''}
+  $('hn').textContent=prof.name||'我的';$('ht').textContent=prof.title||'当我在路上时';
+  const G={};ps.forEach(p=>{const k=p.place??'none';(G[k]=G[k]||[]).push(p)});
+  if(!['all','words','sounds','set'].includes(view)&&!G[view])view='all';
+  // 左边索引：年份 → 那年去过的地点（新的在前）
+  const yrs={};for(const k in G){if(k==='none')continue;for(const p of G[k]){const y=p.t?new Date(p.t).getFullYear():'不知道哪年';yrs[y]=yrs[y]||{};yrs[y][k]=Math.max(yrs[y][k]||0,p.t)}}
+  const b=(v,label,n)=>`<button data-v="${v}" class="${view===v&&open?'on':''}">${label}${n!=null?` <span class="n">${n}</span>`:''}</button>`;
+  const fresh=window._fresh||{};
+  $('idx').innerHTML=b('all','全部照片',ps.length)+b('words','写下的',words.length)+(cols.includes('sounds')?b('sounds','听见的',sounds.length):'')+
+    Object.keys(yrs).sort((a,b)=>(+b||0)-(+a||0)).map(y=>`<span class="y">${y}</span>`+Object.entries(yrs[y]).sort((a,b)=>b[1]-a[1]).map(([k])=>b(k,esc(P[k][0])+(fresh[k]?' <span class="n">新</span>':''))).join('')).join('')+
+    (G.none?`<span class="y">还没有地点</span>`+b('none',`${G.none.length} 张`):'');
+  const sec=view==='words'?'words':view==='sounds'?'sounds':view==='set'?'set':'photos';
+  document.querySelectorAll('[data-show]').forEach(s=>s.hidden=s.dataset.show!==sec);
+  document.body.classList.toggle('open',open);
+  // 写下的
+  $('wl').innerHTML=words.length?words.map((w,i)=>`<li><button data-w="${i}"><span>${esc(w.y||'')}</span><span>${esc(w.t||'无题')}</span><span class="g">${esc(w.pn||'')}</span></button></li>`).join(''):'<li class="empty" style="padding:10px 0">还没有。点上面的“写一段”。</li>';
+  // 照片：按网站的样子
+  if(sec==='photos'){
+    const list=view==='all'?ps:G[view];let h='';
+    if(view==='all')h=`<div class="vh"><span class="t">看见的</span><span class="g">${ps.length} 张 · 画廊 ${ps.filter(p=>p.pick).length} / 6${ps.some(p=>p.pick)?'':'，不选就自动挑'}</span><span class="r"><button data-a="add">加照片</button></span></div>`;
+    else if(view==='none')h=`<div class="vh"><span class="t">还没有地点</span><span class="g">这些照片里没有位置，时间附近也没有别的照片。选中后点“改地点”。</span></div>`;
+    else{const when=[...new Set(list.filter(p=>p.t).map(p=>ym(p.t)))].join(', ');const gs=list.filter(p=>p.guess).length;
+      h=`<div class="vh"><span class="t">${esc(P[view][0])}</span><span class="g">${when} · ${list.length} 张</span><span class="r"><button data-a="add">加照片</button><button data-a="here">在这里写一段</button></span></div>`+
+        (gs?`<p class="g" style="margin:-14px 0 28px">${gs} 张没有位置，按拍摄时间放在这里。不对就选中后点“改地点”。</p>`:'')}
+    const cap=p=>view==='all'?(p.place!=null?esc(P[p.place][0])+(p.t?', '+ym(p.t):''):(p.t?ym(p.t):'')):'';
+    $('ph').innerHTML=h+(list&&list.length?`<div class="grid">${list.map(p=>`<button class="ph ${p.pick?'pick':''} ${sel.has(p.id)?'sel':''}" data-p="${p.id}"><div class="im"><img src="${thumb(p)}" alt="" loading="lazy"></div><div class="cap">${cap(p)}</div></button>`).join('')}</div>`:'<p class="empty">还没有照片。点上面的“+ 添加”，从相册选，会按拍摄地点和时间自己分好。</p>');
+    let pw='';
+    if(view!=='all'&&view!=='none'){const nm=P[view][0];const ws=words.map((w,i)=>[w,i]).filter(([w])=>w.place==view||w.pn===nm);
+      if(ws.length)pw+=`<p class="sub">写下的</p><ul class="idx2">${ws.map(([w,i])=>`<li><button data-w="${i}"><span>${esc(w.y||'')}</span><span>${esc(w.t||'无题')}</span><span></span></button></li>`).join('')}</ul>`;
+      const sc=Object.keys(Mine.scenesFor(list,P)).filter(x=>!BASE.includes(x));
+      if(sc.length)pw+=`<p class="sub">小人在这里会：${sc.map(x=>Mine.SCN[x]).join('、')}</p>`}
+    $('pw').innerHTML=pw}
+  const why=Mine.scenesFor(ps,P);$('sc').innerHTML=Object.entries(why).map(([k,r])=>`<li>${Mine.SCN[k]} <span class="g">· ${esc(r)}</span></li>`).join('');$('scn-n').textContent=`小人会做的 ${Object.keys(why).length} 件事`;
+  $('bar').hidden=!sel.size;$('bn').textContent=`选了 ${sel.size} 张`}
+const go=v=>{view=v;open=true;sel.clear();if(!/正在/.test($('prog').textContent))$('prog').textContent='';draw();scrollTo(0,0)};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-v]');if(t){go(t.dataset.v);return}
+  const a=e.target.closest('[data-a]');if(!a)return;
+  if(a.dataset.a==='add')$('mp').click();
+  if(a.dataset.a==='here'){openW(null);wplace=+view;$('wplace').value=P[view][0]}});
+$('back').onclick=()=>{open=false;sel.clear();draw();scrollTo(0,0)};
+$('wnew').onclick=()=>openW(null);
+if(innerWidth>700)open=true;
 $('ph').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;const id=b.dataset.p;sel.has(id)?sel.delete(id):sel.add(id);draw()});
 $('bx').onclick=()=>{sel.clear();draw()};
 $('bdel').onclick=async()=>{for(const id of sel)await db.del(id);sel.clear();load()};
 $('bpick').onclick=async()=>{const chosen=ps.filter(p=>sel.has(p.id));const on=!chosen.every(p=>p.pick);let n=ps.filter(p=>p.pick&&!sel.has(p.id)).length;
   for(const p of chosen){if(on&&n>=6)break;p.pick=on;if(on)n++;await db.put(p)}sel.clear();load()};
-$('plus').onclick=()=>$('menu').classList.toggle('on');
+$('plus').onclick=()=>$('menu').classList.add('on');
+$('mx').onclick=()=>$('menu').classList.remove('on');
 // app 里用原生相册（保留位置）；网页里用普通选图
 const PP=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.PhotoPick;
 $('mp').onclick=async()=>{$('menu').classList.remove('on');if(!PP)return $('fi').click();
@@ -136,7 +210,7 @@ async function addPicked(fs){
   const noGps=got.filter(p=>!p.gps).length,guessed=got.filter(p=>p.guess).length,left=got.filter(p=>p.place==null).length;
   let msg=`加好了 ${got.length} 张，已按拍摄地点和时间分好`+(fs.length>got.length?`，${fs.length-got.length} 张读不了`:'');
   if(guessed)msg+=`。${guessed} 张没有位置，按拍摄时间放进了附近那一组`;
-  if(left)msg+=`。还有 ${left} 张不知道在哪，选中后点“设定地点”`;
+  if(left)msg+=`。还有 ${left} 张不知道在哪，选中后点“改地点”`;
   if(IOSWEB&&noGps===got.length&&got.length)msg+=`。iPhone 的浏览器会去掉照片里的位置：在 app 里选，或者点“从相册添加”时选“文件”/“浏览”，位置就会保留`;
   $('prog').textContent=msg;load();if(PP)setTimeout(autoSync,300)}
 $('fi').onchange=async()=>{const fs=[...$('fi').files];$('fi').value='';if(!fs.length)return;await addPicked(fs)};
@@ -161,8 +235,9 @@ $('wipe').onclick=async()=>{if(!confirm('确定清空这台设备上的全部照
 const COLS=[['sounds','听见的','录下路上的声音'],['eaten','吃过的','即将开放'],['met','遇见的','即将开放']];
 let cols=(await db.get('cols'))||[],sounds=(await db.get('sounds'))||[];
 function drawCols(){$('cols').innerHTML=COLS.map(([k,n,d])=>`<label><input type="checkbox" data-c="${k}" ${cols.includes(k)?'checked':''} ${d==='即将开放'?'disabled':''}>${n} <span class="g">${d}</span></label>`).join('');
-  const on=cols.includes('sounds');$('snd').hidden=!on;$('ms').hidden=!on;
-  $('sl').innerHTML=sounds.length?sounds.map((x,i)=>`<li><button data-s="${i}"><span>${esc(x.y)}</span><span>${esc(x.t)}</span><span class="g">${esc(x.pn||'')} · ${x.dur}″ · 删除</span></button></li>`).join(''):'<li class="empty" style="padding:10px 0">还没有。点右下角 + 录一段。</li>'}
+  const on=cols.includes('sounds');$('ms').hidden=!on;if(!on&&view==='sounds')view='all';
+  $('sl').innerHTML=sounds.length?sounds.map((x,i)=>`<li><button data-s="${i}"><span>${esc(x.y)}</span><span>${esc(x.t)}</span><span class="g">${esc(x.pn||'')} · ${x.dur}″ · 删除</span></button></li>`).join(''):'<li class="empty" style="padding:10px 0">还没有。点上面的“+ 添加”录一段。</li>'}
+const _dc=drawCols;drawCols=function(){_dc();if(P.length)draw()};
 $('cols').onchange=async e=>{const k=e.target.dataset.c;cols=e.target.checked?[...new Set([...cols,k])]:cols.filter(x=>x!==k);await db.set('cols',cols);drawCols()};
 $('sl').onclick=async e=>{const b=e.target.closest('button[data-s]');if(!b||!confirm('删除这段声音？'))return;sounds.splice(+b.dataset.s,1);await db.set('sounds',sounds);drawCols()};
 let mr=null,chunks=[],blob=null,t0=0,tm=null,splace=null;
@@ -210,7 +285,8 @@ async function ownerExtras(){if(prof.handle!==OWNER)return;document.querySelecto
   const ideas=(await db.get('ideas'))||[];const rows=[];
   for(const k in fresh){const why=Mine.scenesFor(fresh[k],P);const sc=Object.keys(why).filter(x=>!['tree','sky','ground','think','rest','rest2','write','photo','talk','listen','coffee','help'].includes(x));
     rows.push(`<li><span>${esc(P[k][0])}</span> <span class="g">${fresh[k].length} 张${sc.length?' · 照片里有：'+sc.slice(0,4).map(x=>Mine.SCN[x]).join('、'):''}</span> <label style="display:inline-flex;gap:6px"><input type="checkbox" data-idea="${esc(P[k][0])}" ${ideas.includes(P[k][0])?'checked':''} style="width:auto">想要</label></li>`)}
-  $('ideas').hidden=!rows.length;$('il').innerHTML=rows.join('')}
+  $('ideas').hidden=!rows.length;$('il').innerHTML=rows.join('');
+  const fk=Object.keys(fresh).join(',');if(fk!==window._fk){window._fk=fk;window._fresh=fresh;_draw()}}
 $('il').onchange=async e=>{const n=e.target.dataset.idea;if(!n)return;let ideas=(await db.get('ideas'))||[];ideas=e.target.checked?[...new Set([...ideas,n])]:ideas.filter(x=>x!==n);await db.set('ideas',ideas);autoSync()};
 const _draw=draw;draw=function(){_draw();ownerExtras()};
 load()})();
