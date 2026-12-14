@@ -124,10 +124,22 @@ $('bdel').onclick=async()=>{for(const id of sel)await db.del(id);sel.clear();loa
 $('bpick').onclick=async()=>{const chosen=ps.filter(p=>sel.has(p.id));const on=!chosen.every(p=>p.pick);let n=ps.filter(p=>p.pick&&!sel.has(p.id)).length;
   for(const p of chosen){if(on&&n>=6)break;p.pick=on;if(on)n++;await db.put(p)}sel.clear();load()};
 $('plus').onclick=()=>$('menu').classList.toggle('on');
-$('mp').onclick=()=>{$('menu').classList.remove('on');$('fi').click()};
-$('fi').onchange=async()=>{const fs=[...$('fi').files];$('fi').value='';if(!fs.length)return;
+// app 里用原生相册（保留位置）；网页里用普通选图
+const PP=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.PhotoPick;
+$('mp').onclick=async()=>{$('menu').classList.remove('on');if(!PP)return $('fi').click();
+  try{const {photos}=await PP.pick();if(!photos.length)return;$('prog').textContent='正在读取照片……';
+    const fs=[];for(const x of photos){const b=await (await fetch(Capacitor.convertFileSrc(x.path))).blob();const f=new File([b],x.name||'photo.jpg',{type:'image/jpeg'});f.meta=x;fs.push(f)}
+    await addPicked(fs)}catch(e){$('prog').textContent='选图出错了：'+e.message}};
+const IOSWEB=/iP(hone|ad|od)/.test(navigator.userAgent)&&!PP;
+async function addPicked(fs){
   const got=await Mine.addFiles(fs,(i,n,name)=>$('prog').textContent=`正在整理照片 ${i} / ${n}`);
-  const noGps=got.filter(p=>!p.gps).length;$('prog').textContent=`加好了 ${got.length} 张`+(fs.length>got.length?`，${fs.length-got.length} 张读不了`:'')+(noGps?`，${noGps} 张没有位置信息，选中它们后点“设定地点”`:'');load()};
+  const noGps=got.filter(p=>!p.gps).length,guessed=got.filter(p=>p.guess).length,left=got.filter(p=>p.place==null).length;
+  let msg=`加好了 ${got.length} 张，已按拍摄地点和时间分好`+(fs.length>got.length?`，${fs.length-got.length} 张读不了`:'');
+  if(guessed)msg+=`。${guessed} 张没有位置，按拍摄时间放进了附近那一组`;
+  if(left)msg+=`。还有 ${left} 张不知道在哪，选中后点“设定地点”`;
+  if(IOSWEB&&noGps===got.length&&got.length)msg+=`。iPhone 的浏览器会去掉照片里的位置：在 app 里选，或者点“从相册添加”时选“文件”/“浏览”，位置就会保留`;
+  $('prog').textContent=msg;load();if(PP)setTimeout(autoSync,300)}
+$('fi').onchange=async()=>{const fs=[...$('fi').files];$('fi').value='';if(!fs.length)return;await addPicked(fs)};
 // 地点搜索
 const sugg=async(inp,ul,pickFn)=>{const r=await Mine.search(inp.value);ul.innerHTML=r.map(({p,i})=>`<li><button data-i="${i}">${esc(p[0])} <span class="g">${esc(p[1]!==p[0]?p[1]+', ':'')}${esc(p[6])}</span></button></li>`).join('');
   ul.onclick=e=>{const b=e.target.closest('button');if(b)pickFn(+b.dataset.i)}};
