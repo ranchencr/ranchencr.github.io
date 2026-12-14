@@ -77,8 +77,8 @@ section{margin-bottom:56px}
 <section><p class="lab">小人会做的事 <span class="g">· 按你的照片和地点生成</span></p><ul class="scn" id="sc"></ul></section>
 <section id="acct" hidden><p class="lab">账号和同步 <span class="g">· 登录后，网站和 app 用的是同一份内容</span></p>
   <div class="prof"><label for="ph2">页面地址</label><input id="ph2" placeholder="比如 xiaolin（只用小写字母、数字）">
-  <label for="em">邮箱</label><input id="em" type="email" placeholder="收验证码"><label for="cd">验证码</label><input id="cd" inputmode="numeric" placeholder="6 位数字"></div>
-  <p style="display:flex;gap:22px;flex-wrap:wrap"><button id="bcode">发验证码</button><button id="blogin">登录</button><button id="bsync">同步到网上</button><a id="mylink" class="g" hidden></a><button id="bout" class="g">退出</button><button id="bdelacct" class="g">删除账号</button></p><p id="cst" class="g"></p></section>
+  <label for="em">邮箱</label><input id="em" type="email" placeholder="登录链接会发到这里"></div>
+  <p style="display:flex;gap:22px;flex-wrap:wrap"><button id="bcode">发登录链接</button><button id="bsync">同步到网上</button><a id="mylink" class="g" hidden></a><button id="bout" class="g">退出</button><button id="bdelacct" class="g">删除账号</button></p><p id="cst" class="g"></p></section>
 <p><button id="wipe" class="g">清空这台设备上的内容</button></p>
 
 <button class="plus" id="plus" aria-label="添加">+</button>
@@ -171,8 +171,10 @@ if(Cloud.on){$('acct').hidden=false;$('ph2').value=prof.handle||'';
   $('ph2').onchange=async()=>{prof.handle=$('ph2').value.trim().toLowerCase();await db.set('profile',prof)};
   const st=()=>{const u=Cloud.user();$('cst').textContent=u?`已登录：${u.email}`:'没登录：内容只在这台设备上';$('mylink').hidden=!(u&&prof.handle);$('mylink').href='mine.html?u='+encodeURIComponent(prof.handle||'');$('mylink').textContent='我的公开页面'};st();
   const run=async(f,msg)=>{try{$('cst').textContent='……';await f();st();if(msg)$('cst').textContent=msg}catch(e){$('cst').textContent='出错了：'+e.message}};
-  $('bcode').onclick=()=>run(()=>Cloud.sendCode($('em').value.trim()),'验证码已发到邮箱');
-  $('blogin').onclick=()=>run(()=>Cloud.verify($('em').value.trim(),$('cd').value.trim()));
+  $('bcode').onclick=()=>run(()=>Cloud.sendCode($('em').value.trim()),'登录链接已发到邮箱，在这台设备上点开它');
+  const land=async href=>{try{if(await Cloud.fromLink(href)){history.replaceState(null,'',location.pathname);st();$('cst').textContent='登录好了：'+Cloud.user().email;$('acct').scrollIntoView()}}catch(e){$('cst').textContent='登录失败：'+e.message}};
+  if(location.hash.includes('access_token'))land(location.href);
+  const capApp=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(capApp)capApp.addListener('appUrlOpen',e=>land(e.url));
   $('bsync').onclick=()=>run(()=>Cloud.push((i,n)=>$('cst').textContent=`正在上传 ${i} / ${n}`),'同步好了');
   $('bout').onclick=()=>{Cloud.signOut();st()};
   $('bdelacct').onclick=()=>{if(confirm('删除账号和网上的全部内容？这台设备上的不受影响。'))run(()=>Cloud.deleteAccount(),'账号已删除')};}
