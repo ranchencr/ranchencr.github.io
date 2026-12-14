@@ -357,7 +357,7 @@ async function initGlobe(){
   const yb=document.createElement('button');yb.className='t yt';yb.textContent='Years';nav.prepend(yb);
   yb.addEventListener('click',e=>{e.stopPropagation();mapEl.classList.toggle('yopen')});
   yl.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;
-    if(b.classList.contains('yh')){const u=b.nextElementSibling;u.hidden=!u.hidden;b.setAttribute('aria-expanded',!u.hidden);return}
+    if(b.classList.contains('yh')){const u=b.nextElementSibling;yl.querySelectorAll('ul').forEach(x=>{if(x!==u){x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded',false)}});u.hidden=!u.hidden;b.setAttribute('aria-expanded',!u.hidden);return}
     const id=b.dataset.l;yl.querySelectorAll('li button').forEach(x=>x.classList.toggle('on',x===b));spin=false;
     if(W()<=700)mapEl.classList.remove('yopen');landAt(id)});
   ['pointerdown','wheel','touchstart'].forEach(ev=>yl.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
