@@ -8,6 +8,7 @@ create table if not exists profiles (
   name text, title text, line text, about text,
   cols text[] not null default '{}',          -- 自己加的可选栏目，比如 {sounds}
   ideas jsonb default '[]',                   -- 后台里点了“想要”的小人场景建议
+  places jsonb default '[]',                  -- 自己新建的地点（名字、坐标、年.月）
   public boolean not null default true,
   updated_at timestamptz not null default now()
 );
@@ -33,6 +34,7 @@ create table if not exists reports (
 );
 
 alter table profiles add column if not exists ideas jsonb default '[]';
+alter table profiles add column if not exists places jsonb default '[]';
 alter table profiles enable row level security;
 alter table photos  enable row level security;
 alter table words   enable row level security;
