@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>我的 · 当我在路上时</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffffff">
+<style>
+@font-face{font-family:"EB Garamond";font-display:swap;size-adjust:110%;src:url(fonts/eb-garamond-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2018-2019}
+@font-face{font-family:"Noto Serif SC W";font-display:swap;src:url(fonts/noto-serif-sc.woff2) format("woff2")}
+:root{--ink:#111;--grey:#8a8a8a;--line:#e8e8e8}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.6 "EB Garamond","Noto Serif SC W","Songti SC",STSong,serif;-webkit-font-smoothing:antialiased;padding:0 max(4vw,16px) 120px}
+a,button{color:inherit;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:none}
+button:hover,a:hover{text-decoration:underline;text-underline-offset:3px}
+.g{color:var(--grey)}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:calc(28px + env(safe-area-inset-top)) 0 40px;flex-wrap:wrap}
+header nav{display:flex;gap:22px}
+input,textarea{font:inherit;color:inherit;border:0;border-bottom:1px solid var(--line);background:none;padding:4px 0;width:100%;outline:none;border-radius:0}
+input:focus,textarea:focus{border-color:var(--ink)}
+textarea{resize:vertical;min-height:40vh;line-height:1.8}
+.prof{display:grid;grid-template-columns:5em 1fr;gap:6px 16px;max-width:34em;margin-bottom:48px}
+.prof label{color:var(--grey);padding-top:4px}
+section{margin-bottom:56px}
+.lab{color:var(--grey);margin:0 0 14px}
+.idx{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.idx li button{display:grid;grid-template-columns:5.5em 1fr auto;gap:16px;width:100%;text-align:left;padding:10px 0;border-bottom:1px solid var(--line)}
+.place{margin:26px 0 8px;display:flex;gap:10px;align-items:baseline}
+.th{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+.th button{position:relative;aspect-ratio:1;overflow:hidden;background:#f4f4f4}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th button.pick::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 2px var(--ink)}
+.th button.sel img{opacity:.35}
+.th button.sel::before{content:"";position:absolute;right:6px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--ink);z-index:1}
+[hidden]{display:none!important}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:14px max(4vw,16px) calc(14px + env(safe-area-inset-bottom));display:flex;gap:22px;align-items:baseline;flex-wrap:wrap;z-index:5}
+.bar .n{margin-right:auto;color:var(--grey)}
+.plus{position:fixed;right:max(4vw,16px);bottom:calc(24px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;border:1px solid var(--ink);background:#fff;font-size:28px;line-height:48px;text-align:center;z-index:4}
+.plus:hover{text-decoration:none;background:#f6f6f6}
+.menu{position:fixed;right:max(4vw,16px);bottom:calc(88px + env(safe-area-inset-bottom));background:#fff;border:1px solid var(--line);padding:10px 18px;display:none;flex-direction:column;gap:8px;z-index:4}
+.menu.on{display:flex}
+.ov{position:fixed;inset:0;background:#fff;z-index:9;display:none;overflow:auto;padding:calc(24px + env(safe-area-inset-top)) max(4vw,16px) 40px}
+.ov.on{display:block}
+.ov .top{display:flex;justify-content:space-between;margin-bottom:28px;gap:22px}
+.ov .top span{display:flex;gap:22px}
+.ov .f{max-width:40em;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.sug{list-style:none;margin:0;padding:0}
+.sug li button{padding:6px 0;width:100%;text-align:left}
+.scn{list-style:none;padding:0;margin:0;columns:2 16em}
+.scn li{break-inside:avoid;padding:2px 0}
+#prog{min-height:1.6em}
+.cols label{display:flex;gap:10px;align-items:baseline;padding:4px 0;cursor:pointer}
+.cols input{width:auto}
+#rec{border:1px solid var(--ink);border-radius:50%;width:72px;height:72px;align-self:center}
+#rec.on{background:var(--ink);color:#fff}
+.empty{color:var(--grey)}
+</style>
+</head>
+<body>
+<header><span>我的 <span class="g">当我在路上时</span></span><nav><a href="mine.html">看我的页面</a></nav></header>
+
+<div class="prof">
+  <label for="pn">名字</label><input id="pn" placeholder="你的名字">
+  <label for="pt">标题</label><input id="pt" placeholder="当我在路上时">
+  <label for="pl">一句话</label><input id="pl" placeholder="生活的漫游者。">
+  <label for="pa">关于</label><input id="pa" placeholder="关于你，几句话">
+</div>
+<p id="prog" class="g"></p>
+
+<section><p class="lab">写下的</p><ul class="idx" id="wl"></ul></section>
+<section><p class="lab">看见的 <span class="g">· 点一下选中；黑框是放进画廊的（最多 6 张，不选就自动挑）</span></p><div id="ph"></div></section>
+<section id="snd" hidden><p class="lab">听见的</p><ul class="idx" id="sl"></ul></section>
+<section><p class="lab">栏目 <span class="g">· 写下的、看见的、去过的、关于一直都在；下面这些可以自己加</span></p><div class="cols" id="cols"></div></section>
+<section><p class="lab">小人会做的事 <span class="g">· 按你的照片和地点生成</span></p><ul class="scn" id="sc"></ul></section>
+<section id="acct" hidden><p class="lab">账号和同步 <span class="g">· 登录后，网站和 app 用的是同一份内容</span></p>
+  <div class="prof"><label for="ph2">页面地址</label><input id="ph2" placeholder="比如 xiaolin（只用小写字母、数字）">
+  <label for="em">邮箱</label><input id="em" type="email" placeholder="收验证码"><label for="cd">验证码</label><input id="cd" inputmode="numeric" placeholder="6 位数字"></div>
+  <p style="display:flex;gap:22px;flex-wrap:wrap"><button id="bcode">发验证码</button><button id="blogin">登录</button><button id="bsync">同步到网上</button><a id="mylink" class="g" hidden></a><button id="bout" class="g">退出</button><button id="bdelacct" class="g">删除账号</button></p><p id="cst" class="g"></p></section>
+<p><button id="wipe" class="g">清空这台设备上的内容</button></p>
+
+<button class="plus" id="plus" aria-label="添加">+</button>
+<div class="menu" id="menu"><button id="mw">写一段</button><button id="mp">从相册添加照片</button><button id="ms" hidden>录一段声音</button></div>
+<input type="file" id="fi" accept="image/*" multiple hidden>
+
+<div class="bar" id="bar" hidden><span class="n" id="bn"></span><button id="bpick">放进 / 移出画廊</button><button id="bplace">设定地点</button><button id="bdel">删除</button><button id="bx">取消</button></div>
+
+<div class="ov" id="wo"><div class="top"><span class="g" id="wt">写一段</span><span><button id="wdel" class="g">删除</button><button id="wx">取消</button><button id="ws">发布</button></span></div>
+  <div class="f"><input id="wtitle" placeholder="标题"><div><input id="wplace" placeholder="地点（输入城市名）" autocomplete="off"><ul class="sug" id="wsug"></ul></div><input id="wdate" type="month"><textarea id="wbody" placeholder="写下来……"></textarea></div></div>
+
+<div class="ov" id="so"><div class="top"><span class="g">录一段声音</span><span><button id="sx">取消</button><button id="ss">发布</button></span></div>
+  <div class="f"><input id="stitle" placeholder="这是什么声音（比如：清晨的鸽子）"><div><input id="splace" placeholder="地点" autocomplete="off"><ul class="sug" id="ssug"></ul></div><button id="rec">录音</button><p class="g" id="stime" style="text-align:center;margin:0">最长 3 分钟</p><audio id="sprev" controls hidden style="width:100%"></audio></div></div>
+
+<div class="ov" id="po"><div class="top"><span class="g">设定地点</span><span><button id="px">取消</button></span></div>
+  <div class="f"><input id="pq" placeholder="输入城市名，比如 Kyoto、巴黎、拉萨" autocomplete="off"><ul class="sug" id="psug"></ul></div></div>
+
+<script src="lib/exifr-lite.umd.js"></script>
+<script src="lib/mine.js"></script>
+<script src="lib/cloud-config.js"></script>
+<script src="lib/cloud.js"></script>
+<script>
+(async()=>{
+const $=id=>document.getElementById(id),{db,esc}=Mine;
+let P=[],ps=[],words=[],sel=new Set(),editing=null,wplace=null;
+const prof=(await db.get('profile'))||{};
+for(const [id,k] of [['pn','name'],['pt','title'],['pl','line'],['pa','about']]){$(id).value=prof[k]||'';$(id).addEventListener('change',async()=>{prof[k]=$(id).value.trim();await db.set('profile',prof)})}
+const urls=new Map();const thumb=p=>{if(!urls.has(p.id))urls.set(p.id,URL.createObjectURL(p.s));return urls.get(p.id)};
+async function load(){P=await Mine.places();ps=(await db.all()).sort((a,b)=>(b.t||0)-(a.t||0));words=(await db.get('words'))||[];draw()}
+const ym=t=>{const d=new Date(t);return d.getFullYear()+'.'+(d.getMonth()+1)};
+function draw(){
+  $('wl').innerHTML=words.length?words.map((w,i)=>`<li><button data-w="${i}"><span>${esc(w.y||'')}</span><span>${esc(w.t||'无题')}</span><span class="g">${esc(w.pn||'')}</span></button></li>`).join(''):'<li class="empty" style="padding:10px 0">还没有。点右下角 + 写一段。</li>';
+  const groups={};ps.forEach(p=>{const k=p.place??'none';(groups[k]=groups[k]||[]).push(p)});
+  const keys=Object.keys(groups).sort((a,b)=>a==='none'?-1:b==='none'?1:(groups[b][0].t||0)-(groups[a][0].t||0));
+  $('ph').innerHTML=ps.length?keys.map(k=>{const g=groups[k];const nm=k==='none'?'还没有地点':esc(P[k][0]);const when=[...new Set(g.filter(p=>p.t).map(p=>ym(p.t)))].slice(0,3).join(', ');
+    return `<p class="place"><span>${nm}</span><span class="g">${when}${k==='none'?' · 选中后点“设定地点”':''}</span></p><div class="th">${g.map(p=>`<button data-p="${p.id}" class="${p.pick?'pick':''} ${sel.has(p.id)?'sel':''}"><img src="${thumb(p)}" alt="" loading="lazy"></button>`).join('')}</div>`}).join(''):'<p class="empty">还没有照片。点右下角 + 从相册添加。</p>';
+  const why=Mine.scenesFor(ps,P);$('sc').innerHTML=Object.entries(why).map(([k,r])=>`<li>${Mine.SCN[k]} <span class="g">· ${esc(r)}</span></li>`).join('');
+  $('bar').hidden=!sel.size;$('bn').textContent=`选了 ${sel.size} 张`;$('plus').style.display=sel.size?'none':''}
+$('ph').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;const id=b.dataset.p;sel.has(id)?sel.delete(id):sel.add(id);draw()});
+$('bx').onclick=()=>{sel.clear();draw()};
+$('bdel').onclick=async()=>{for(const id of sel)await db.del(id);sel.clear();load()};
+$('bpick').onclick=async()=>{const chosen=ps.filter(p=>sel.has(p.id));const on=!chosen.every(p=>p.pick);let n=ps.filter(p=>p.pick&&!sel.has(p.id)).length;
+  for(const p of chosen){if(on&&n>=6)break;p.pick=on;if(on)n++;await db.put(p)}sel.clear();load()};
+$('plus').onclick=()=>$('menu').classList.toggle('on');
+$('mp').onclick=()=>{$('menu').classList.remove('on');$('fi').click()};
+$('fi').onchange=async()=>{const fs=[...$('fi').files];$('fi').value='';if(!fs.length)return;
+  const got=await Mine.addFiles(fs,(i,n,name)=>$('prog').textContent=`正在整理照片 ${i} / ${n}`);
+  const noGps=got.filter(p=>!p.gps).length;$('prog').textContent=`加好了 ${got.length} 张`+(fs.length>got.length?`，${fs.length-got.length} 张读不了`:'')+(noGps?`，${noGps} 张没有位置信息，选中它们后点“设定地点”`:'');load()};
+// 地点搜索
+const sugg=async(inp,ul,pickFn)=>{const r=await Mine.search(inp.value);ul.innerHTML=r.map(({p,i})=>`<li><button data-i="${i}">${esc(p[0])} <span class="g">${esc(p[1]!==p[0]?p[1]+', ':'')}${esc(p[6])}</span></button></li>`).join('');
+  ul.onclick=e=>{const b=e.target.closest('button');if(b)pickFn(+b.dataset.i)}};
+$('bplace').onclick=()=>{$('po').classList.add('on');$('pq').value='';$('psug').innerHTML='';$('pq').focus()};
+$('px').onclick=()=>$('po').classList.remove('on');
+$('pq').oninput=()=>sugg($('pq'),$('psug'),async i=>{for(const p of ps.filter(p=>sel.has(p.id))){p.place=i;await db.put(p)}sel.clear();$('po').classList.remove('on');load()});
+// 写一段
+function openW(i){editing=i;const w=i==null?{}:words[i];$('wt').textContent=i==null?'写一段':'修改';$('wdel').style.display=i==null?'none':'';
+  $('wtitle').value=w.t||'';$('wplace').value=w.pn||'';wplace=w.place??null;$('wdate').value=w.y?w.y.split('.').map((x,k)=>k?x.padStart(2,'0'):x).join('-'):new Date().toISOString().slice(0,7);$('wbody').value=w.b||'';$('wsug').innerHTML='';$('wo').classList.add('on');$('wtitle').focus()}
+$('mw').onclick=()=>{$('menu').classList.remove('on');openW(null)};
+$('wl').onclick=e=>{const b=e.target.closest('button[data-w]');if(b)openW(+b.dataset.w)};
+$('wx').onclick=()=>$('wo').classList.remove('on');
+$('wplace').oninput=()=>{wplace=null;sugg($('wplace'),$('wsug'),i=>{wplace=i;$('wplace').value=P[i][0];$('wsug').innerHTML=''})};
+$('ws').onclick=async()=>{const [y,m]=($('wdate').value||'').split('-');const w={id:editing!=null?words[editing].id:'w'+Date.now().toString(36),t:$('wtitle').value.trim()||'无题',pn:$('wplace').value.trim(),place:wplace,y:y?`${y}.${+m}`:'',b:$('wbody').value};
+  if(editing!=null)words[editing]=w;else words.unshift(w);await db.set('words',words);$('wo').classList.remove('on');draw()};
+$('wdel').onclick=async()=>{words.splice(editing,1);await db.set('words',words);$('wo').classList.remove('on');draw()};
+$('wipe').onclick=async()=>{if(!confirm('确定清空这台设备上的全部照片和文字？'))return;await db.clear();location.reload()};
+// 可选栏目
+const COLS=[['sounds','听见的','录下路上的声音'],['eaten','吃过的','即将开放'],['met','遇见的','即将开放']];
+let cols=(await db.get('cols'))||[],sounds=(await db.get('sounds'))||[];
+function drawCols(){$('cols').innerHTML=COLS.map(([k,n,d])=>`<label><input type="checkbox" data-c="${k}" ${cols.includes(k)?'checked':''} ${d==='即将开放'?'disabled':''}>${n} <span class="g">${d}</span></label>`).join('');
+  const on=cols.includes('sounds');$('snd').hidden=!on;$('ms').hidden=!on;
+  $('sl').innerHTML=sounds.length?sounds.map((x,i)=>`<li><button data-s="${i}"><span>${esc(x.y)}</span><span>${esc(x.t)}</span><span class="g">${esc(x.pn||'')} · ${x.dur}″ · 删除</span></button></li>`).join(''):'<li class="empty" style="padding:10px 0">还没有。点右下角 + 录一段。</li>'}
+$('cols').onchange=async e=>{const k=e.target.dataset.c;cols=e.target.checked?[...new Set([...cols,k])]:cols.filter(x=>x!==k);await db.set('cols',cols);drawCols()};
+$('sl').onclick=async e=>{const b=e.target.closest('button[data-s]');if(!b||!confirm('删除这段声音？'))return;sounds.splice(+b.dataset.s,1);await db.set('sounds',sounds);drawCols()};
+let mr=null,chunks=[],blob=null,t0=0,tm=null,splace=null;
+$('ms').onclick=()=>{$('menu').classList.remove('on');blob=null;splace=null;$('stitle').value='';$('splace').value='';$('sprev').hidden=true;$('stime').textContent='最长 3 分钟';$('so').classList.add('on')};
+$('splace').oninput=()=>{splace=null;sugg($('splace'),$('ssug'),i=>{splace=i;$('splace').value=P[i][0];$('ssug').innerHTML=''})};
+const stopRec=()=>{if(mr&&mr.state==='recording')mr.stop()};
+$('rec').onclick=async()=>{if(mr&&mr.state==='recording')return stopRec();
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];mr=new MediaRecorder(st);mr.ondataavailable=e=>chunks.push(e.data);
+    mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());clearInterval(tm);blob=new Blob(chunks,{type:mr.mimeType||'audio/mp4'});$('sprev').src=URL.createObjectURL(blob);$('sprev').hidden=false;$('rec').classList.remove('on');$('rec').textContent='重录'};
+    mr.start();t0=Date.now();$('rec').classList.add('on');$('rec').textContent='停止';tm=setInterval(()=>{const d=(Date.now()-t0)/1000|0;$('stime').textContent=d+'″';if(d>=180)stopRec()},250)}
+  catch(e){$('stime').textContent='用不了麦克风：'+e.message}};
+$('sx').onclick=()=>{stopRec();$('so').classList.remove('on')};
+$('ss').onclick=async()=>{if(!blob){$('stime').textContent='先录一段';return}const d=new Date();
+  sounds.unshift({id:'s'+Date.now().toString(36),t:$('stitle').value.trim()||'无题',pn:$('splace').value.trim(),place:splace,y:d.getFullYear()+'.'+(d.getMonth()+1),dur:Math.max(1,Math.round((Date.now()-t0)/1000)),blob});
+  await db.set('sounds',sounds);$('so').classList.remove('on');drawCols()};
+drawCols();
+// 账号（配置了云才出现）
+if(Cloud.on){$('acct').hidden=false;$('ph2').value=prof.handle||'';
+  $('ph2').onchange=async()=>{prof.handle=$('ph2').value.trim().toLowerCase();await db.set('profile',prof)};
+  const st=()=>{const u=Cloud.user();$('cst').textContent=u?`已登录：${u.email}`:'没登录：内容只在这台设备上';$('mylink').hidden=!(u&&prof.handle);$('mylink').href='mine.html?u='+encodeURIComponent(prof.handle||'');$('mylink').textContent='我的公开页面'};st();
+  const run=async(f,msg)=>{try{$('cst').textContent='……';await f();st();if(msg)$('cst').textContent=msg}catch(e){$('cst').textContent='出错了：'+e.message}};
+  $('bcode').onclick=()=>run(()=>Cloud.sendCode($('em').value.trim()),'验证码已发到邮箱');
+  $('blogin').onclick=()=>run(()=>Cloud.verify($('em').value.trim(),$('cd').value.trim()));
+  $('bsync').onclick=()=>run(()=>Cloud.push((i,n)=>$('cst').textContent=`正在上传 ${i} / ${n}`),'同步好了');
+  $('bout').onclick=()=>{Cloud.signOut();st()};
+  $('bdelacct').onclick=()=>{if(confirm('删除账号和网上的全部内容？这台设备上的不受影响。'))run(()=>Cloud.deleteAccount(),'账号已删除')};}
+load()})();
+</script>
+</body>
+</html>

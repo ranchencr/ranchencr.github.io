@@ -1,6 +1,13 @@
 # 在路上 · iPhone app 原型
 
-用 Capacitor 把网站包成 iOS app。网站的文字、地图、字体都打包在 app 里（约 1.6 MB），照片不打包，从网站的图床按需加载并留在手机缓存里。所以 app 很小，打开很快，更新照片不用重新发版。
+用户自己的旅行页：用和 Ran 网站同一套版式（写下的 / 看见的 / 去过的 / 关于），内容是用户自己的。
+
+- 打开就是「我的页面」（mine.html），右下角 + 进入编辑（make.html）：从相册加照片、写一段、录一段声音
+- 照片在手机上压成 640px / 1600px 两档 JPEG，读 EXIF 时间和 GPS，GPS 对到最近的城市（places.json，Natural Earth）
+- 小人只做和用户内容有关的事：按去过的城市、季节、颜色、海拔挑场景（lib/mine.js 的 scenesFor）
+- 可选栏目：「听见的」（录音），默认不显示，用户在编辑页勾选
+- 不登录时全部存在本机；填了 lib/cloud-config.js 后可用邮箱验证码登录、同步到云，网站用 mine.html?u=页面地址 读取（cloud/schema.sql 建表）
+- www 只有约 1.9 MB；Ran 网站的 index.html 被去掉数据后拷成 template.html 当版式
 
 ## 在自己的 iPhone 上跑起来（免费，不用付 99 美元）
 

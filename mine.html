@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>…</title></head>
+<body style="font:15px serif;padding:28px;color:#8a8a8a">正在打开……
+<script src="lib/mine.js"></script>
+<script src="lib/cloud-config.js"></script>
+<script src="lib/cloud.js"></script>
+<script>
+/* 用和 Ran 的网站完全相同的版式（index.html）显示用户自己的内容：
+   取 index.html，换掉数据行和几处文字，再整页写入。照片是本机的 blob 地址。 */
+(async()=>{
+  const u=new URLSearchParams(location.search).get('u');
+  const {D,UIMG,scenes,prof,sounds}=u&&Cloud.on?await Cloud.site(u):await Mine.build(),esc=Mine.esc;
+  const name=esc(prof.name||'我'),title=esc(prof.title||'当我在路上时'),line=esc(prof.line||'生活的漫游者。'),about=esc(prof.about||'');
+  let h=await (await fetch('index.html',{cache:'no-cache'})).text();
+  const i=h.indexOf('const D='),j=h.indexOf('\n',i);
+  h=h.slice(0,i)+'const D='+JSON.stringify(D).replace(/</g,'\\u003c')+';'+h.slice(j);
+  const rep=(a,b)=>{if(!h.includes(a))console.warn('mine: not found',a.slice(0,40));h=h.split(a).join(b)};
+  rep('<a href="#top" data-home>Ran</a>',`<a href="#top" data-home>${name}</a>`);
+  rep('当我在路上时',title);
+  rep('<title>'+title+' · Ran</title>',`<title>${title} · ${name}</title>`);
+  h=h.replace(/<p class="intro">[\s\S]*?<\/p>/,`<p class="intro">${line}</p>`);
+  h=h.replace(/(<section id="about" class="about">\s*<p class="g">关于<\/p>\s*)<div>[\s\S]*?<\/div>/,`$1<div><p>${name}。</p>${about?`<p>${about}</p>`:''}${u?'':'<p><a href="make.html">编辑我的内容</a></p>'}</div>`);
+  rep('© 2026 Ran',`© ${new Date().getFullYear()} ${name}`);
+  if(!D.words.length)h=h.replace('<section id="words">','<section id="words" hidden>');
+  if(sounds&&sounds.length){ // 可选栏目：听见的
+    h=h.replace('<a href="#about">关于</a>','<a href="#sounds">听见的</a><a href="#about">关于</a>');
+    h=h.replace('<section id="about"',`<section id="sounds"><p class="lab">听见的</p><ul class="idx">${sounds.map((x,i)=>`<li><button class="snd" data-u="${x.url}" style="display:grid;grid-template-columns:5.5em 1fr;gap:2px 16px;width:100%;text-align:left;padding:10px 0;border-bottom:1px solid #e8e8e8"><span class="y">${x.y}</span><span class="tt">${x.t}</span><span class="pl g" style="grid-column:2">${x.pn?x.pn+' · ':''}<span class="st">播放</span> ${x.dur}″</span></button></li>`).join('')}</ul></section>\n  <section id="about"`);
+    h=h.replace('</body>',`<script>(()=>{let a=null,cur=null;document.getElementById('sounds').addEventListener('click',e=>{const b=e.target.closest('button.snd');if(!b)return;if(a){a.pause();cur.querySelector('.st').textContent='播放'}if(cur===b){cur=null;return}a=new Audio(b.dataset.u);cur=b;b.querySelector('.st').textContent='停';a.onended=()=>{b.querySelector('.st').textContent='播放';cur=null};a.play()})})()<\/script></body>`)}
+  window.UIMG=UIMG;window.WALK_ONLY=scenes;window.USER_EX=new Set();
+  if(!u)h=h.replace('</body>','<a id="plusme" href="make.html" aria-label="添加" style="position:fixed;right:max(4vw,16px);bottom:calc(24px + env(safe-area-inset-bottom));width:46px;height:46px;border-radius:50%;border:1px solid #111;background:#fff;font-size:26px;line-height:42px;text-align:center;z-index:20;text-decoration:none">+</a><script>(()=>{const f=()=>{document.getElementById(\'plusme\').style.display=location.hash===\'#map\'?\'none\':\'\'};addEventListener(\'hashchange\',f);f()})()<\/script></body>');
+  document.open();document.write(h);document.close();
+})().catch(e=>{document.body.textContent='打不开：'+e.message});
+</script></body></html>
