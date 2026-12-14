@@ -1,5 +1,5 @@
 -- 当我在路上时 · 用户平台的数据库（Supabase / Postgres）
--- 在 Supabase 项目的 SQL Editor 里整段运行一次即可。
+-- 在 Supabase 项目的 SQL Editor 里整段运行即可（可以重复运行）。
 -- 设计：照片在手机上压缩后才上传；网站和 app 都只读这些表 + 一个公开读的存储桶。
 
 create table if not exists profiles (
@@ -38,20 +38,36 @@ alter table sounds  enable row level security;
 alter table reports enable row level security;
 
 -- 公开页面：任何人可读公开用户的内容；只有本人能写自己的
+drop policy if exists "read public profiles" on profiles;
 create policy "read public profiles" on profiles for select using (public or auth.uid() = id);
+drop policy if exists "own profile" on profiles;
 create policy "own profile" on profiles for all using (auth.uid() = id) with check (auth.uid() = id);
 do $$ declare t text; begin
   foreach t in array array['photos','words','sounds'] loop
+    execute format('drop policy if exists "read public %1$s" on %1$s', t);
+    execute format('drop policy if exists "own %1$s" on %1$s', t);
     execute format('create policy "read public %1$s" on %1$s for select using (exists (select 1 from profiles p where p.id = user_id and (p.public or p.id = auth.uid())))', t);
     execute format('create policy "own %1$s" on %1$s for all using (auth.uid() = user_id) with check (auth.uid() = user_id)', t);
   end loop; end $$;
+drop policy if exists "anyone signed in can report" on reports;
 create policy "anyone signed in can report" on reports for insert with check (auth.uid() = reporter);
+
+-- 表的访问权限（行级规则在上面）
+grant usage on schema public to anon, authenticated;
+grant select on profiles, photos, words, sounds to anon, authenticated;
+grant insert, update, delete on profiles, photos, words, sounds to authenticated;
+grant insert on reports to authenticated;
+grant usage on sequence reports_id_seq to authenticated;
 
 -- 存储桶：media/<user_id>/...，公开读，只能写自己的文件夹
 insert into storage.buckets (id, name, public) values ('media', 'media', true) on conflict do nothing;
+drop policy if exists "media read" on storage.objects;
 create policy "media read" on storage.objects for select using (bucket_id = 'media');
+drop policy if exists "media write own" on storage.objects;
 create policy "media write own" on storage.objects for insert with check (bucket_id = 'media' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "media update own" on storage.objects;
 create policy "media update own" on storage.objects for update using (bucket_id = 'media' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "media delete own" on storage.objects;
 create policy "media delete own" on storage.objects for delete using (bucket_id = 'media' and (storage.foldername(name))[1] = auth.uid()::text);
 
 -- App Store 5.1.1(v)：app 里要能删除账号。客户端先删自己 media/ 里的文件，再调这个函数。
