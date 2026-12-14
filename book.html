@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旅行册 · 当我在路上时</title>
+<!-- 旅行册导出（原型）：把网站上的地点、照片和“写下的”排成一本方形小书，用浏览器“存为 PDF”导出。
+     book.html = Ran 自己的内容；book.html?mine = 本机做的内容；book.html?u=handle = 云上某个用户。 -->
+<style>
+@font-face{font-family:"EB Garamond";src:url(fonts/eb-garamond-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2018-2019,U+2013-2014}
+@font-face{font-family:"EB Garamond";src:url(fonts/eb-garamond-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:"Noto Serif SC W";src:url(fonts/noto-serif-sc.woff2) format("woff2")}
+:root{--ink:#111;--grey:#8a8a8a;--w:200mm;--h:200mm;--pad:18mm}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"EB Garamond","Noto Serif SC W","Songti SC",serif;color:var(--ink);background:#f3f3f1;-webkit-font-smoothing:antialiased}
+.bar{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #e8e8e8;padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;font-size:14px}
+.bar b{font-weight:400}.bar .g{color:var(--grey)}
+.bar select,.bar button{font:inherit;border:1px solid #ddd;background:#fff;padding:3px 10px;border-radius:2px;cursor:pointer}
+.bar button.go{border-color:var(--ink);background:var(--ink);color:#fff}
+details{font-size:14px}details.sel{position:static;display:block}details summary{cursor:pointer;color:var(--grey)}
+details .pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 14px;padding:10px 0;max-width:900px}
+#book{padding:24px 0 80px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.pg{width:var(--w);height:var(--h);background:#fff;position:relative;overflow:hidden;padding:var(--pad);box-shadow:0 1px 3px rgba(0,0,0,.08);display:flex;flex-direction:column}
+.pg .no{position:absolute;bottom:calc(var(--pad)*.5);left:0;right:0;text-align:center;font-size:9pt;color:var(--grey)}
+.cover{justify-content:center;align-items:center;text-align:center}
+.cover h1{font-weight:400;font-size:22pt;letter-spacing:.18em}
+.cover .by{margin-top:10mm;font-size:11pt;letter-spacing:.1em}
+.cover .yr{position:absolute;bottom:var(--pad);left:0;right:0;font-size:10pt;color:var(--grey);letter-spacing:.12em}
+.toc h2,.end h2{font-weight:400;font-size:11pt;color:var(--grey);margin-bottom:9mm;letter-spacing:.1em}
+.toc ol{list-style:none;display:grid;grid-auto-flow:column;grid-template-columns:1fr 1fr;column-gap:10mm;font-size:9.5pt;line-height:1.9}
+.toc li{display:flex;gap:4mm;break-inside:avoid}.toc li span:first-child{color:var(--grey);width:12mm;flex:none}
+.open{justify-content:flex-end}
+.open .rule{width:18mm;height:1.2pt;margin-bottom:7mm}
+.open h2{font-weight:400;font-size:24pt;letter-spacing:.06em}
+.open .en{font-size:13pt;margin-top:2mm}
+.open .dt{font-size:10pt;color:var(--grey);margin-top:6mm}
+.ph{gap:7mm;justify-content:center}
+.ph figure{flex:1;min-height:0;display:flex;flex-direction:column;gap:2.2mm}
+.ph img{flex:1;min-height:0;width:100%;object-fit:contain;object-position:center}
+.ph.row{flex-direction:row;align-items:center}
+.ph.row figure{flex:1 1 0;min-width:0}.ph.row img{flex:none;height:auto;max-height:calc(var(--h) - 2*var(--pad) - 12mm)}
+.tx{padding-bottom:calc(var(--pad) + 6mm)}
+.ph figcaption{font-size:8pt;color:var(--grey);text-align:center}
+.tx h3{font-weight:400;font-size:13pt;margin-bottom:7mm}
+.tx p{font-size:9.6pt;line-height:1.95;text-align:justify;margin-bottom:3.2mm;text-indent:2em}
+.end{justify-content:flex-end;align-items:center;text-align:center;font-size:9pt;color:var(--grey);line-height:1.9}
+@media print{
+  body{background:#fff}.bar,details.sel{display:none!important}
+  #book{padding:0;gap:0;display:block}
+  .pg{box-shadow:none;break-after:page;page-break-after:always}
+  .pg:last-child{break-after:auto;page-break-after:auto}
+}
+</style>
+<style id="pagesize">@page{size:200mm 200mm;margin:0}</style>
+</head><body>
+<div class="bar">
+  <b>旅行册</b>
+  <label>尺寸 <select id="size"><option value="200x200">20 × 20 cm</option><option value="210x210">21 × 21 cm</option><option value="148x210">A5 竖</option></select></label>
+  <label>每地照片 <select id="per"><option>2</option><option selected>4</option><option>6</option><option>8</option></select></label>
+  <label><input type="checkbox" id="bleed"> 加 3mm 出血（交印厂）</label>
+  <span class="g" id="cnt"></span>
+  <button class="go" id="pdf">存为 PDF</button>
+</div>
+<details class="bar sel"><summary>选择地点</summary><div class="pl" id="pls"></div></details>
+<div id="book"></div>
+<script>
+(async()=>{
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const q=new URLSearchParams(location.search),load=src=>new Promise(r=>{const s=document.createElement('script');s.src=src;s.onload=r;document.head.appendChild(s)});
+// 数据：和 mine.html 一样的 D 结构 {photos, words, locs}
+let D,UIMG=null,name='Ran',title='当我在路上时',site='ranchencr.github.io';
+if(q.has('u')||q.has('mine')){
+  for(const s of ['lib/mine.js','lib/cloud-config.js','lib/cloud.js'])await load(s);
+  const r=q.get('u')&&Cloud.on?await Cloud.site(q.get('u')):await Mine.build();
+  D=r.D;UIMG=r.UIMG;name=r.prof.name||'我';title=r.prof.title||title;site=q.get('u')?location.host+'/mine.html?u='+q.get('u'):'';
+}else{
+  const h=await (await fetch('index.html',{cache:'no-cache'})).text(),i=h.indexOf('const D=')+8;
+  D=JSON.parse(h.slice(i,h.indexOf('\n',i)).replace(/;\s*$/,''));
+}
+// 印刷用大图：自己网站用原图 jpg，用户内容用 1600px 那档
+const big=x=>UIMG&&UIMG[x]?(UIMG[x].m||UIMG[x].s||x):x;
+const ym=y=>{const [a,b]=String(y||'').split('.');return (+a||0)*100+(+b||0)};
+const L=D.locs||{};
+// 每个地点一章，按第一次到达的时间排；“写下的”标题含地名就跟在那一章里，否则自成一章
+const ch={};
+for(const p of D.photos||[]){const k=p.l||p.pn||p.t;(ch[k]??={k,photos:[],words:[]}).photos.push(p)}
+for(const w of D.words||[]){const hit=Object.keys(ch).find(k=>L[k]&&(w.t.includes(L[k].n)||L[k].n.includes(w.t)));
+  if(hit)ch[hit].words.push(w);else ch['w:'+w.t]={k:'w:'+w.t,photos:[],words:[w]}}
+const chapters=Object.values(ch).map(c=>{const ys=[...c.photos.map(p=>p.y),...c.words.map(w=>w.y)].filter(Boolean).sort((a,b)=>ym(a)-ym(b));
+  const l=L[c.k]||{},p0=c.photos[0]||{},w0=c.words[0]||{};
+  return {...c,n:l.n||p0.pn||w0.t||c.k,e:l.e||p0.t||'',col:l.col||'#111',from:ys[0]||'',to:ys[ys.length-1]||''}}).sort((a,b)=>ym(a.from)-ym(b.from));
+const off=new Set(JSON.parse(localStorage.getItem('book-off')||'[]'));
+$('pls').innerHTML=chapters.map(c=>`<label><input type="checkbox" data-k="${esc(c.k)}" ${off.has(c.k)?'':'checked'}> ${esc(c.n)} <span style="color:#aaa">${c.from}</span></label>`).join('');
+
+function pick(ps,n){ // 优先画廊精选（g），再按网站原来的顺序均匀取
+  const g=ps.filter(p=>p.g),rest=ps.filter(p=>!p.g),out=g.slice(0,n),need=n-out.length;
+  for(let i=0;i<need&&i<rest.length;i++)out.push(rest[Math.floor(i*rest.length/Math.min(need,rest.length))]);
+  return out.sort((a,b)=>ym(a.y)-ym(b.y))}
+const wide=p=>{const [w,h]=String(p.r||'3/2').split('/').map(Number);return w>=h};
+const cap=p=>`${esc(p.pn||p.t||'')}${p.y?' · '+esc(p.y):''}`;
+
+function render(){
+  const per=+$('per').value,book=$('book'),use=chapters.filter(c=>!off.has(c.k));
+  book.innerHTML='';const page=(cls,html)=>{const d=document.createElement('section');d.className='pg '+cls;d.innerHTML=html;book.appendChild(d);return d};
+  const yrs=use.map(c=>c.from.split('.')[0]).filter(Boolean).sort();
+  page('cover',`<h1>${esc(title)}</h1><p class="by">${esc(name)}</p><p class="yr">${yrs[0]||''}${yrs.length&&yrs[0]!==yrs[yrs.length-1]?' – '+yrs[yrs.length-1]:''}</p>`);
+  page('blank','');
+  const rows=Math.max(10,Math.floor((parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--h'))-60)/6.4))*2; // 每页两栏
+  for(let i=0;i<use.length;i+=rows)page('toc',`${i?'':'<h2>目录</h2>'}<ol style="grid-template-rows:repeat(${Math.ceil(Math.min(rows,use.length-i)/2)},auto)">${use.slice(i,i+rows).map(c=>`<li><span>${esc(c.from)}</span><span>${esc(c.n)}</span></li>`).join('')}</ol>`);
+  for(const c of use){
+    page('open',`<div class="rule" style="background:${esc(c.col)}"></div><h2>${esc(c.n)}</h2>${c.e&&c.e!==c.n?`<p class="en">${esc(c.e)}</p>`:''}<p class="dt">${esc(c.from)}${c.to!==c.from?' – '+esc(c.to):''}</p>`);
+    // 照片：横图上下两张一页，竖图左右两张一页
+    const ps=pick(c.photos,per),W=[],T=[];
+    for(const p of ps){const q=wide(p)?W:T;q.push(p);if(q.length===2)page(q===W?'ph':'ph row',q.splice(0).map(fig).join(''))}
+    if(W.length)page('ph',W.map(fig).join(''));if(T.length)page('ph',T.map(fig).join(''));
+    for(const w of c.words)flow(w,page);
+  }
+  page('end',`<p>${esc(title)}</p><p>${esc(name)}${site?' · '+esc(site):''}</p><p>${new Date().getFullYear()}</p>`);
+  // 页码 + 补到 4 的倍数（精装/骑马钉都按 4 页一折）
+  while(book.children.length%4)book.insertBefore(Object.assign(document.createElement('section'),{className:'pg blank'}),book.lastChild);
+  [...book.children].forEach((d,i)=>{if(i>2&&i<book.children.length-1&&!d.classList.contains('blank'))d.insertAdjacentHTML('beforeend',`<span class="no">${i+1}</span>`)});
+  $('cnt').textContent=`${book.children.length} 页 · ${use.length} 个地点`;
+}
+const fig=p=>`<figure><img src="${esc(big(p.src))}" loading="eager" decoding="async"><figcaption>${cap(p)}</figcaption></figure>`;
+// 文字按页面高度自动分页：一段放不下就按字切开
+function flow(w,page){
+  let pg=page('tx',`<h3>${esc(w.t)}<span style="color:var(--grey);font-size:9pt;margin-left:4mm">${esc(w.y||'')}</span></h3>`);
+  const full=()=>pg.scrollHeight>pg.clientHeight+1;
+  for(const para of (w.b||[]).flatMap(x=>String(x).split(/<br\s*\/?>/i)).map(x=>x.trim()).filter(Boolean)){
+    let p=document.createElement('p');p.textContent=para;pg.appendChild(p);
+    while(full()){
+      let lo=0,hi=p.textContent.length,t=p.textContent;
+      while(lo<hi){const m=(lo+hi+1)>>1;p.textContent=t.slice(0,m);if(full())hi=m-1;else lo=m}
+      p.textContent=t.slice(0,lo);if(!lo)p.remove();
+      pg=page('tx','');p=document.createElement('p');p.textContent=t.slice(lo);if(lo)p.style.textIndent='0';pg.appendChild(p)}
+  }
+  if(w.img&&w.img.src)page('ph',fig({src:w.img.src,pn:w.t,y:w.y}));
+}
+function size(){
+  const [w,h]=$('size').value.split('x').map(Number),b=$('bleed').checked?3:0,r=document.documentElement.style;
+  r.setProperty('--w',w+2*b+'mm');r.setProperty('--h',h+2*b+'mm');r.setProperty('--pad',(w<160?14:18)+b+'mm');
+  $('pagesize').textContent=`@page{size:${w+2*b}mm ${h+2*b}mm;margin:0}`;render()}
+$('size').onchange=$('bleed').onchange=size;$('per').onchange=render;
+$('pls').onchange=e=>{const k=e.target.dataset.k;e.target.checked?off.delete(k):off.add(k);localStorage.setItem('book-off',JSON.stringify([...off]));render()};
+$('pdf').onclick=async()=>{$('pdf').textContent='等图片……';await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));$('pdf').textContent='存为 PDF';print()};
+await Promise.all([document.fonts.load('12pt "Noto Serif SC W"','旅'),document.fonts.load('12pt "EB Garamond"','a')]).catch(()=>{});size();
+})();
+</script>
+</body></html>
