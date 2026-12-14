@@ -5,8 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>当我在路上时 · Ran</title>
 <meta name="claude:search" content="一个极简的个人旅行作品网站：白底、单一字体、几乎没有装饰。标语为“生活的漫游者”。首页是“写下的”文字索引列表，下面是“看见的”照片网格，点开可阅读全文或看大图。另有一张只有黑色线框的世界地图，可拖动缩放，点地点上的黑点会飞过去，显示在那里写下的文字和拍的照片。风格类似欧洲艺术家和摄影师的个人作品集网站。">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="在路上">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
 <style>
 /* VOICE hushed, the site steps back so her work speaks
    IDEA a European artist's portfolio site: name, index, images, nothing else
@@ -198,7 +203,7 @@ if(lines.length&&$('lines')){$('lines').innerHTML=lines.slice().reverse().map(x=
 const cats=[['all','全部'],['art','创作'],['day','日常']].filter(([f])=>f==='all'||photos.some(x=>x.g!==false&&x.f===f));
 $('filt').insertAdjacentHTML('beforeend',cats.length>2?cats.map(([f,l],k)=>`<button data-f="${f}" aria-pressed="${k===0}">${l}</button>`).join(''):'');
 let shown=[],gshown=[],cur=0;
-const vs=(x,d)=>/^images\/[^/]+\.jpg$/.test(x)?x.replace(/^images\/(.+)\.jpg$/,`images/${d}/$1.webp`):x;
+const vs=(x,d)=>/^(.*\/)?images\/[^/]+\.jpg$/.test(x)?x.replace(/images\/([^/]+)\.jpg$/,`images/${d}/$1.webp`):x;
 const ss=(x,sz)=>`src="${vs(x,'s')}" srcset="${vs(x,'s')} 640w, ${vs(x,'m')} 1280w" sizes="${sz}" decoding="async" onerror="${fb(x)}"`;
 const fb=x=>`this.onerror=function(){this.onerror=null;if(location.host!=='ranchencr.github.io')this.src='https://ranchencr.github.io/${x}'};this.removeAttribute('srcset');this.src='${x}'`;
 const warm=n=>{for(const d of[-1,1]){const y=photos[shown[(n+d+shown.length)%shown.length]];if(y){const i=new Image();i.src=vs(y.src,'m')}}};
@@ -842,5 +847,6 @@ sv.addEventListener('click',e=>{if(near(e))hi()});
 const NAV={'#words':'write','#photos':'photo','#map':'mapl'};document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('mouseenter',()=>{const k=NAV[a.getAttribute('href')];if(k)req=k;else hi()}));
 render(me);requestAnimationFrame(loop);life()})();
 </script>
+<script>if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

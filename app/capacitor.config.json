@@ -1,0 +1,12 @@
+{
+  "appId": "io.github.ranchencr.ontheroad",
+  "appName": "在路上",
+  "webDir": "www",
+  "backgroundColor": "#ffffff",
+  "ios": {
+    "contentInset": "always",
+    "backgroundColor": "#ffffff",
+    "scrollEnabled": true,
+    "limitsNavigationsToAppBoundDomains": false
+  }
+}
