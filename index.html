@@ -145,6 +145,10 @@ body.m main,body.m footer{display:none}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 #gcv{position:absolute;left:0;top:0;pointer-events:none}#gsph{fill:#fff;stroke:#111;stroke-width:.8}#gback{fill:none;stroke:#e2e2e2;stroke-width:.6}#gtint{display:none}
+#yrs{position:absolute;left:max(4vw,16px);top:18px;bottom:56px;width:170px;overflow-y:auto;font-size:14px;line-height:1.9;scrollbar-width:none;z-index:2}#yrs::-webkit-scrollbar{display:none}
+#yrs button{text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}#yrs .yh{color:var(--ink)}#yrs ul{list-style:none;margin:0 0 6px;padding:0 0 0 14px}#yrs li button{color:var(--grey);text-align:left}#yrs li button:hover,#yrs li button.on{color:var(--ink)}
+#rg .yt{display:none}
+@media(max-width:700px){#yrs{display:none;left:0;right:0;top:auto;bottom:44px;width:auto;max-height:46%;background:#fff;padding:10px max(4vw,16px) 6px;border-top:1px solid #eee}#map.yopen #yrs{display:block}#rg .yt{display:inline}#map.yopen #rg .yt{color:var(--ink)}}
 #rg{position:absolute;left:max(4vw,16px);right:16px;bottom:14px;display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;background:none;pointer-events:none}#rg button{pointer-events:auto}
 #rg button{color:var(--grey)}#rg button.on{color:var(--ink)}@media(max-width:700px){#side:not([hidden])~#rg{display:none}}
 #hint{display:none}#map.near #back{display:none}
@@ -344,6 +348,19 @@ async function initGlobe(){
   const nav=document.createElement('nav');nav.id='rg';mapEl.appendChild(nav);
   nav.innerHTML=RG.map((r,i)=>`<button class="t" data-r="${i}">${r[0]}</button>`).join('');
   nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();nav.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));const r=RG[+b.dataset.r];side.hidden=true;if(r[1])fly(r[1],r[2],1600);else M.home()});
+  // 年份侧栏：年 → 那年去过的地点（新的在前），点地点就转过去
+  const yv=y=>{const[a,b]=String(y||'').split('.');return(+a||0)*100+(+b||0)};const BY={};
+  ids.forEach(id=>{const h=here(id);[...h.w,...h.p].forEach(o=>{const y=String(o.x.y||'').split('.')[0];if(!y)return;(BY[y]=BY[y]||{});BY[y][id]=Math.max(BY[y][id]||0,yv(o.x.y))})});
+  const yl=document.createElement('div');yl.id='yrs';mapEl.appendChild(yl);
+  yl.innerHTML=Object.keys(BY).sort((a,b)=>b-a).map(y=>`<div class="yr"><button class="t yh" aria-expanded="false">${y}</button><ul hidden>${
+    Object.entries(BY[y]).sort((a,b)=>b[1]-a[1]).map(([id])=>`<li><button class="t" data-l="${id}">${L[id].o||L[id].n||L[id].e}</button></li>`).join('')}</ul></div>`).join('');
+  const yb=document.createElement('button');yb.className='t yt';yb.textContent='Years';nav.prepend(yb);
+  yb.addEventListener('click',e=>{e.stopPropagation();mapEl.classList.toggle('yopen')});
+  yl.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;
+    if(b.classList.contains('yh')){const u=b.nextElementSibling;u.hidden=!u.hidden;b.setAttribute('aria-expanded',!u.hidden);return}
+    const id=b.dataset.l;yl.querySelectorAll('li button').forEach(x=>x.classList.toggle('on',x===b));spin=false;
+    if(W()<=700)mapEl.classList.remove('yopen');landAt(id)});
+  ['pointerdown','wheel','touchstart'].forEach(ev=>yl.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
   if(window.__START)rot=window.__START.slice();
   draw()}
 
