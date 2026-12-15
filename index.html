@@ -128,7 +128,7 @@ body.m main,body.m footer{display:none}
 .pg h1{font:inherit;margin:0}
 .pg .m{color:var(--grey);margin:0 0 12px}
 .pg .grid{gap:1.8vw 2vw;align-items:end}
-.pg .grid>.sub{margin-bottom:calc(8px - 1.8vw)}
+.pg .grid>.sub{margin-bottom:calc(16px - 1.8vw)}
 .pg .ph .im{aspect-ratio:var(--r,4/5)!important;object-position:50% 50%}
 .pg .lab{margin:0 0 8px}
 .pg .sub{color:var(--grey);margin:12px 0 0}
@@ -436,7 +436,7 @@ function gallery(id){const h=here(id),l=L[id];galId=id;fromGal=false;
   openOv(`<div class="pg" style="max-width:1240px;margin:3vh auto 16vh"><h1>${nm(l)}</h1><p class="m">${yrs(h)}</p>`
    +(h.w.length?`<p class="lab g">${tr('w')}</p><ul class="idx">${h.w.map(o=>`<li><button data-gw="${o.i}"><span class="y">${o.x.y}</span><span class="tt">${wt(o.x)}</span><span class="pl">${wp(o.x)}</span></button></li>`).join('')}</ul>`:'')
    +(h.q.length?`<p class="lab g">${tr('q')}</p><ul class="lines">${h.q.map(x=>`<li><span class="y">${x.y}</span><span class="q">${x.t}</span><span class="pl"></span></li>`).join('')}</ul>`:'')
-   +(h.p.length?`<div class="grid" style="margin-top:${h.w.length||h.q.length?20:12}px">${ph}</div>`:'')+`</div>`,false);}
+   +(h.p.length?`<div class="grid" style="margin-top:${h.w.length||h.q.length?40:24}px">${ph}</div>`:'')+`</div>`,false);}
 $('ovB').addEventListener('click',e=>{if(!galId)return;const b=e.target.closest('button');if(!b)return;
   if(b.dataset.gp){shown=here(galId).p.map(o=>o.i);fromGal=true;photo(shown.indexOf(+b.dataset.gp))}
   else if(b.dataset.gw){fromGal=true;text(words[+b.dataset.gw])}});
