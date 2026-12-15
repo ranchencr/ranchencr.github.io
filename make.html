@@ -51,6 +51,7 @@ input:focus,textarea:focus{border-color:var(--ink)}
 .idx2{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .idx2 li>button{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:16px;width:100%;padding:10px 0;border-bottom:1px solid var(--line)}
 .empty{color:var(--grey)}
+.row2{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
 /* 设置 */
 .set{display:flex;flex-direction:column;gap:56px;max-width:40em}
 .prof{display:grid;grid-template-columns:5em minmax(0,1fr);gap:6px 16px}
@@ -129,6 +130,9 @@ textarea{resize:none;min-height:55vh;line-height:1.9;border:0}
 <div class="ov" id="so"><div class="top"><span><button id="sx" class="g">取消</button><span class="g">录一段声音</span></span><span><button id="ss">发布</button></span></div>
   <div class="f"><input id="stitle" placeholder="这是什么声音（比如：清晨的鸽子）"><div><input id="splace" placeholder="地点" autocomplete="off"><ul class="sug" id="ssug"></ul></div><button id="rec">录音</button><p class="g" id="stime" style="text-align:center;margin:0">最长 3 分钟</p><audio id="sprev" controls hidden style="width:100%"></audio></div></div>
 
+<div class="ov" id="no"><div class="top"><span><button id="nx" class="g">取消</button><span class="g">新建地点</span></span><span><button id="nok">新建</button></span></div>
+  <div class="f"><input id="nn" placeholder="叫什么，比如：乌孙古道、外婆家"><div><input id="nq" placeholder="在哪附近：输入一个城市名，用来放到地图上" autocomplete="off"><ul class="sug" id="nsug"></ul></div><input id="ny" type="month" class="g"><p class="g" id="nmsg" style="margin:0"></p></div></div>
+
 <div class="ov" id="po"><div class="top"><span><button id="px" class="g">取消</button><span class="g">改地点</span></span></div>
   <div class="f"><input id="pq" placeholder="输入城市名，比如 Kyoto、巴黎、拉萨" autocomplete="off"><ul class="sug" id="psug"></ul></div></div>
 
@@ -144,59 +148,87 @@ const prof=(await db.get('profile'))||{};
 for(const [id,k] of [['pn','name'],['pt','title'],['pl','line'],['pa','about']]){$(id).value=prof[k]||'';$(id).addEventListener('change',async()=>{prof[k]=$(id).value.trim();await db.set('profile',prof)})}
 const urls=new Map();const img=(p,k)=>{const key=p.id+k;if(!urls.has(key))urls.set(key,URL.createObjectURL(p[k]||p.s));return urls.get(key)};
 const thumb=p=>img(p,innerWidth>700?'m':'s');
-async function load(){P=await Mine.places();ps=(await db.all()).sort((a,b)=>(b.t||0)-(a.t||0));words=(await db.get('words'))||[];draw()}
+async function load(){P=await Mine.places();ps=(await db.all()).sort((a,b)=>(b.t||0)-(a.t||0));words=(await db.get('words'))||[];myp=(await db.get('myplaces'))||[];draw()}
 const ym=t=>{const d=new Date(t);return d.getFullYear()+'.'+(d.getMonth()+1)};
-// 现在看的是哪一块：all 全部照片 / words / sounds / set / none 没地点 / 地点编号
-let view='all',open=false;
+// 现在看的是哪一块：all / words / sounds / set / none / k<编号> 后台的地点 / L<key> 网站原有的地点
+let view='all',open=false,addTo=null,MAIN=null;
+const OWNER_H='ran';
 const BASE=['tree','sky','ground','think','rest','rest2','write','photo','talk','listen','coffee','help','subway','dance','concert','airport','family'];
+const kmc=(a,b)=>{const r=Math.PI/180,x=(b[0]-a[0])*r*Math.cos((a[1]+b[1])/2*r),y=(b[1]-a[1])*r;return Math.hypot(x,y)*6371};
+// 网站上原有的内容（从 旅行 文件夹生成的），只给网站主人看，只能看
+async function loadMain(){if(MAIN||prof.handle!==OWNER_H)return;try{const h=await (await fetch('index.html',{cache:'no-cache'})).text();const i=h.indexOf('const D='),j=h.indexOf('\n',i);MAIN=JSON.parse(h.slice(i+8,j).replace(/;\s*$/,''));window._L=MAIN.locs}catch(e){MAIN={locs:{},photos:[],words:[]}}draw()}
+const lname=l=>l.o||l.n;
+const msort=a=>[...a].sort((x,y)=>String(y).localeCompare(String(x),undefined,{numeric:true}));
+function gone(kind,id){db.get('gone').then(g=>{g=g||{};(g[kind]=g[kind]||[]).push(id);return db.set('gone',g)})}
+// 去过的：每个地点 → 名字、去过的年.月、后台里属于它的地点编号
+let myp=[];
+function placeList(){const E={},ent=k=>E[k]||(E[k]={n:'',ym:new Set(),ks:[],L:null});
+  if(MAIN){for(const x of [...MAIN.photos,...MAIN.words])if(x.l&&MAIN.locs[x.l]){const e=ent('L'+x.l);e.L=x.l;e.n=lname(MAIN.locs[x.l]);if(x.y)e.ym.add(x.y)}}
+  const keyOf=k=>{if(MAIN&&!P[k][8]){let best=null,bd=40;for(const [lk,l] of Object.entries(MAIN.locs)){const d=kmc(l.c,[P[k][3],P[k][4]]);if(d<bd){bd=d;best=lk}}if(best)return 'L'+best}return 'k'+k};
+  const addK=(k,y)=>{const key=keyOf(k),e=ent(key);if(!e.ks.includes(k))e.ks.push(k);if(key[0]==='L'){e.L=key.slice(1);e.n=lname(MAIN.locs[e.L])}else e.n=P[k][0];if(y)e.ym.add(y)};
+  for(const p of ps)if(p.place!=null)addK(p.place,p.t?ym(p.t):null);
+  for(const w of words)if(w.place!=null)addK(w.place,w.y);
+  const off=P.length-myp.length;myp.forEach((m,j)=>addK(off+j,m.y));
+  return E}
 function draw(){
   $('hn').textContent=prof.name||'我的';$('ht').textContent=prof.title||'当我在路上时';
-  const G={};ps.forEach(p=>{const k=p.place??'none';(G[k]=G[k]||[]).push(p)});
-  if(!['all','words','sounds','set'].includes(view)&&!G[view])view='all';
-  // 左边索引：年份 → 那年去过的地点（新的在前）
-  const yrs={};for(const k in G){if(k==='none')continue;for(const p of G[k]){const y=p.t?new Date(p.t).getFullYear():'不知道哪年';yrs[y]=yrs[y]||{};yrs[y][k]=Math.max(yrs[y][k]||0,p.t)}}
+  const E=placeList(),none=ps.filter(p=>p.place==null);
+  if(!['all','words','sounds','set','none'].includes(view)&&!E[view])view='all';
+  if(view==='none'&&!none.length)view='all';
+  // 左边索引
   const b=(v,label,n)=>`<button data-v="${v}" class="${view===v&&open?'on':''}">${label}${n!=null?` <span class="n">${n}</span>`:''}</button>`;
+  const yrs={};for(const [k,e] of Object.entries(E)){const ys=e.ym.size?[...e.ym]:['不知道哪年'];for(const m of ys){const y=String(m).split('.')[0];const v=parseFloat(String(m).replace(/^(\d+)\.(\d+)$/,(_,a,c)=>a+'.'+c.padStart(2,'0')))||0;yrs[y]=yrs[y]||{};yrs[y][k]=Math.max(yrs[y][k]||0,v)}}
   const fresh=window._fresh||{};
-  $('idx').innerHTML=b('all','全部照片',ps.length)+b('words','写下的',words.length)+(cols.includes('sounds')?b('sounds','听见的',sounds.length):'')+
-    Object.keys(yrs).sort((a,b)=>(+b||0)-(+a||0)).map(y=>`<span class="y">${y}</span>`+Object.entries(yrs[y]).sort((a,b)=>b[1]-a[1]).map(([k])=>b(k,esc(P[k][0])+(fresh[k]?' <span class="n">新</span>':''))).join('')).join('')+
-    (G.none?`<span class="y">还没有地点</span>`+b('none',`${G.none.length} 张`):'');
+  $('idx').innerHTML=b('all',MAIN?'新加的照片':'全部照片',ps.length)+b('words','写下的',words.length+(MAIN?MAIN.words.length:0))+(cols.includes('sounds')?b('sounds','听见的',sounds.length):'')+
+    `<span class="y" style="color:var(--ink);margin-top:28px">去过的 <button data-a="newplace" class="g" style="margin-left:10px">+ 新建</button></span>`+
+    (Object.keys(yrs).length?Object.keys(yrs).sort((a,c)=>(+c||0)-(+a||0)).map(y=>`<span class="y">${y}</span>`+Object.entries(yrs[y]).sort((a,c)=>c[1]-a[1]).map(([k])=>b(k,esc(E[k].n)+(E[k].ks.some(i=>fresh[i])?' <span class="n">新</span>':''))).join('')).join(''):'<span class="g">还没有。传照片会自己出现，也可以点“+ 新建”。</span>')+
+    (none.length?`<span class="y">还没有地点</span>`+b('none',`${none.length} 张`):'');
   const sec=view==='words'?'words':view==='sounds'?'sounds':view==='set'?'set':'photos';
   document.querySelectorAll('[data-show]').forEach(s=>s.hidden=s.dataset.show!==sec);
   document.body.classList.toggle('open',open);
-  // 写下的
-  $('wl').innerHTML=words.length?words.map((w,i)=>`<li><button data-w="${i}"><span>${esc(w.y||'')}</span><span>${esc(w.t||'无题')}</span><span class="g">${esc(w.pn||'')}</span></button></li>`).join(''):'<li class="empty" style="padding:10px 0">还没有。点上面的“写一段”。</li>';
-  // 照片：按网站的样子
+  const mw=MAIN?MAIN.words:[];
+  $('wl').innerHTML=(words.length?words.map((w,i)=>`<li><button data-w="${i}"><span>${esc(w.y||'')}</span><span>${esc(w.t||'无题')}</span><span class="g">${esc(w.pn||'')}</span></button></li>`).join(''):(mw.length?'':'<li class="empty" style="padding:10px 0">还没有。点上面的“写一段”。</li>'))+
+    (mw.length?`<li class="g" style="padding:40px 0 10px">网站上原有的 · 来自 旅行/写下的，在文件夹里改</li>`+mw.map(w=>`<li><div class="row2"><span>${esc(w.y||'')}</span><span>${esc(w.t)}</span><span class="g">${esc(w.po||w.p||'')}</span></div></li>`).join(''):'');
   if(sec==='photos'){
-    const list=view==='all'?ps:G[view];let h='';
-    if(view==='all')h=`<div class="vh"><span class="t">看见的</span><span class="g">${ps.length} 张 · 画廊 ${ps.filter(p=>p.pick).length} / 6${ps.some(p=>p.pick)?'':'，不选就自动挑'}</span><span class="r"><button data-a="add">加照片</button></span></div>`;
-    else if(view==='none')h=`<div class="vh"><span class="t">还没有地点</span><span class="g">这些照片里没有位置，时间附近也没有别的照片。选中后点“改地点”。</span></div>`;
-    else{const when=[...new Set(list.filter(p=>p.t).map(p=>ym(p.t)))].join(', ');const gs=list.filter(p=>p.guess).length;
-      h=`<div class="vh"><span class="t">${esc(P[view][0])}</span><span class="g">${when} · ${list.length} 张</span><span class="r"><button data-a="add">加照片</button><button data-a="here">在这里写一段</button></span></div>`+
-        (gs?`<p class="g" style="margin:-14px 0 28px">${gs} 张没有位置，按拍摄时间放在这里。不对就选中后点“改地点”。</p>`:'')}
-    const cap=p=>view==='all'?(p.place!=null?esc(P[p.place][0])+(p.t?', '+ym(p.t):''):(p.t?ym(p.t):'')):'';
-    $('ph').innerHTML=h+(list&&list.length?`<div class="grid">${list.map(p=>`<button class="ph ${p.pick?'pick':''} ${sel.has(p.id)?'sel':''}" data-p="${p.id}"><div class="im"><img src="${thumb(p)}" alt="" loading="lazy"></div><div class="cap">${cap(p)}</div></button>`).join('')}</div>`:'<p class="empty">还没有照片。点上面的“+ 添加”，从相册选，会按拍摄地点和时间自己分好。</p>');
+    let list=[],h='',mainPs=[],mainWs=[],e=null;
+    if(view==='all'){list=ps;h=`<div class="vh"><span class="t">${MAIN?'新加的照片':'看见的'}</span><span class="g">${ps.length} 张 · 画廊 ${ps.filter(p=>p.pick).length} / 6${ps.some(p=>p.pick)?'':'，不选就自动挑'}</span><span class="r"><button data-a="add">加照片</button></span></div>`+(MAIN?`<p class="g" style="margin:-14px 0 28px">网站上原有的 ${MAIN.photos.length} 张在左边“去过的”各个地点里。</p>`:'')}
+    else if(view==='none'){list=none;h=`<div class="vh"><span class="t">还没有地点</span><span class="g">这些照片里没有位置，时间附近也没有别的照片。选中后点“改地点”。</span></div>`}
+    else{e=E[view];list=ps.filter(p=>e.ks.includes(p.place));
+      if(e.L){mainPs=MAIN.photos.filter(p=>p.l===e.L);mainWs=MAIN.words.filter(w=>w.l===e.L)}
+      const cnt=list.length+mainPs.length;
+      h=`<div class="vh"><span class="t">${esc(e.n)}</span><span class="g">${msort(e.ym).join(', ')}${cnt?` · ${cnt} 张`:''}</span><span class="r"><button data-a="add">加照片</button><button data-a="here">在这里写一段</button></span></div>`;
+      const gs=list.filter(p=>p.guess).length;if(gs)h+=`<p class="g" style="margin:-14px 0 28px">${gs} 张没有位置，按拍摄时间放在这里。不对就选中后点“改地点”。</p>`}
+    const cap=p=>view==='all'?(p.place!=null?esc(P[p.place][0])+(p.t?', '+ym(p.t):''):(p.t?ym(p.t):'')):(p.t?ym(p.t):'');
+    let body=list.length?`<div class="grid">${list.map(p=>`<button class="ph ${p.pick?'pick':''} ${sel.has(p.id)?'sel':''}" data-p="${p.id}"><div class="im"><img src="${thumb(p)}" alt="" loading="lazy"></div><div class="cap">${cap(p)}</div></button>`).join('')}</div>`:'';
+    if(mainPs.length){const sm=x=>x.replace(/images\/([^/]+)\.jpg$/,'images/s/$1.webp');
+      body+=`<p class="sub">网站上原有的 · 来自你电脑上的 旅行 文件夹。这里只能看，要改就改文件夹，再跟我说 update。</p><div class="grid">${mainPs.map(p=>`<div class="ph"><div class="im"><img src="${esc(sm(p.src))}" onerror="this.onerror=null;this.src='${esc(p.src)}'" alt="" loading="lazy"></div><div class="cap">${esc([p.so,p.y].filter(Boolean).join(', '))}</div></div>`).join('')}</div>`}
+    if(!body)body=view==='all'?'<p class="empty">还没有照片。点上面的“+ 添加”，从相册选，会按拍摄地点和时间自己分好。</p>':'<p class="empty">还没有照片。点“加照片”，没有位置的照片会放进这里；也可以在别处选中照片后点“改地点”。</p>';
+    $('ph').innerHTML=h+body;
     let pw='';
-    if(view!=='all'&&view!=='none'){const nm=P[view][0];const ws=words.map((w,i)=>[w,i]).filter(([w])=>w.place==view||w.pn===nm);
-      if(ws.length)pw+=`<p class="sub">写下的</p><ul class="idx2">${ws.map(([w,i])=>`<li><button data-w="${i}"><span>${esc(w.y||'')}</span><span>${esc(w.t||'无题')}</span><span></span></button></li>`).join('')}</ul>`;
-      const sc=Object.keys(Mine.scenesFor(list,P)).filter(x=>!BASE.includes(x));
+    if(e){const ws=words.map((w,i)=>[w,i]).filter(([w])=>e.ks.includes(w.place));
+      if(ws.length||mainWs.length)pw+=`<p class="sub">写下的</p><ul class="idx2">${ws.map(([w,i])=>`<li><button data-w="${i}"><span>${esc(w.y||'')}</span><span>${esc(w.t||'无题')}</span><span></span></button></li>`).join('')}${mainWs.map(w=>`<li><div class="row2"><span>${esc(w.y||'')}</span><span>${esc(w.t)}</span><span class="g">网站上原有的</span></div></li>`).join('')}</ul>`;
+      const sc=list.length?Object.keys(Mine.scenesFor(list,P)).filter(x=>!BASE.includes(x)):[];
       if(sc.length)pw+=`<p class="sub">小人在这里会：${sc.map(x=>Mine.SCN[x]).join('、')}</p>`}
     $('pw').innerHTML=pw}
   const why=Mine.scenesFor(ps,P);$('sc').innerHTML=Object.entries(why).map(([k,r])=>`<li>${Mine.SCN[k]} <span class="g">· ${esc(r)}</span></li>`).join('');$('scn-n').textContent=`小人会做的 ${Object.keys(why).length} 件事`;
   $('bar').hidden=!sel.size;$('bn').textContent=`选了 ${sel.size} 张`}
+// 这个地点在后台里的编号（网站原有的地点还没有时，找最近的城市）
+async function hereIdx(){const e=placeList()[view];if(!e)return null;if(e.ks.length)return e.ks[0];if(e.L){const c=MAIN.locs[e.L].c;return Mine.nearest(c[0],c[1])}return null}
 const go=v=>{view=v;open=true;sel.clear();if(!/正在/.test($('prog').textContent))$('prog').textContent='';draw();scrollTo(0,0)};
-document.addEventListener('click',e=>{const t=e.target.closest('[data-v]');if(t){go(t.dataset.v);return}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-v]');if(t){go(t.dataset.v);return}
   const a=e.target.closest('[data-a]');if(!a)return;
-  if(a.dataset.a==='add')$('mp').click();
-  if(a.dataset.a==='here'){openW(null);wplace=+view;$('wplace').value=P[view][0]}});
+  if(a.dataset.a==='add'){addTo=view[0]==='k'||view[0]==='L'?await hereIdx():null;$('mp').click()}
+  if(a.dataset.a==='here'){const i=await hereIdx();const n=placeList()[view].n;openW(null);wplace=i;$('wplace').value=n}
+  if(a.dataset.a==='newplace')openNew()});
 $('back').onclick=()=>{open=false;sel.clear();draw();scrollTo(0,0)};
 $('wnew').onclick=()=>openW(null);
 if(innerWidth>700)open=true;
 $('ph').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;const id=b.dataset.p;sel.has(id)?sel.delete(id):sel.add(id);draw()});
 $('bx').onclick=()=>{sel.clear();draw()};
-$('bdel').onclick=async()=>{for(const id of sel)await db.del(id);sel.clear();load()};
+$('bdel').onclick=async()=>{for(const id of sel){await db.del(id);gone('photos',id)}sel.clear();load()};
 $('bpick').onclick=async()=>{const chosen=ps.filter(p=>sel.has(p.id));const on=!chosen.every(p=>p.pick);let n=ps.filter(p=>p.pick&&!sel.has(p.id)).length;
   for(const p of chosen){if(on&&n>=6)break;p.pick=on;if(on)n++;await db.put(p)}sel.clear();load()};
-$('plus').onclick=()=>$('menu').classList.add('on');
+$('plus').onclick=()=>{addTo=null;$('menu').classList.add('on')};
 $('mx').onclick=()=>$('menu').classList.remove('on');
 // app 里用原生相册（保留位置）；网页里用普通选图
 const PP=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.PhotoPick;
@@ -207,6 +239,8 @@ $('mp').onclick=async()=>{$('menu').classList.remove('on');if(!PP)return $('fi')
 const IOSWEB=/iP(hone|ad|od)/.test(navigator.userAgent)&&!PP;
 async function addPicked(fs){
   const got=await Mine.addFiles(fs,(i,n,name)=>$('prog').textContent=`正在整理照片 ${i} / ${n}`);
+  // 在某个地点里点的“加照片”：没有位置的照片直接放进这个地点
+  if(addTo!=null){for(const p of got)if(!p.gps){p.place=addTo;p.guess=0;await db.put(p)}addTo=null}
   const noGps=got.filter(p=>!p.gps).length,guessed=got.filter(p=>p.guess).length,left=got.filter(p=>p.place==null).length;
   let msg=`加好了 ${got.length} 张，已按拍摄地点和时间分好`+(fs.length>got.length?`，${fs.length-got.length} 张读不了`:'');
   if(guessed)msg+=`。${guessed} 张没有位置，按拍摄时间放进了附近那一组`;
@@ -229,7 +263,7 @@ $('wx').onclick=()=>$('wo').classList.remove('on');
 $('wplace').oninput=()=>{wplace=null;sugg($('wplace'),$('wsug'),i=>{wplace=i;$('wplace').value=P[i][0];$('wsug').innerHTML=''})};
 $('ws').onclick=async()=>{const [y,m]=($('wdate').value||'').split('-');const w={id:editing!=null?words[editing].id:'w'+Date.now().toString(36),t:$('wtitle').value.trim()||'无题',pn:$('wplace').value.trim(),place:wplace,y:y?`${y}.${+m}`:'',b:$('wbody').value};
   if(editing!=null)words[editing]=w;else words.unshift(w);await db.set('words',words);$('wo').classList.remove('on');draw()};
-$('wdel').onclick=async()=>{words.splice(editing,1);await db.set('words',words);$('wo').classList.remove('on');draw()};
+$('wdel').onclick=async()=>{gone('words',words[editing].id);words.splice(editing,1);await db.set('words',words);$('wo').classList.remove('on');draw()};
 $('wipe').onclick=async()=>{if(!confirm('确定清空这台设备上的全部照片和文字？'))return;await db.clear();location.reload()};
 // 可选栏目
 const COLS=[['sounds','听见的','录下路上的声音'],['eaten','吃过的','即将开放'],['met','遇见的','即将开放']];
@@ -239,7 +273,7 @@ function drawCols(){$('cols').innerHTML=COLS.map(([k,n,d])=>`<label><input type=
   $('sl').innerHTML=sounds.length?sounds.map((x,i)=>`<li><button data-s="${i}"><span>${esc(x.y)}</span><span>${esc(x.t)}</span><span class="g">${esc(x.pn||'')} · ${x.dur}″ · 删除</span></button></li>`).join(''):'<li class="empty" style="padding:10px 0">还没有。点上面的“+ 添加”录一段。</li>'}
 const _dc=drawCols;drawCols=function(){_dc();if(P.length)draw()};
 $('cols').onchange=async e=>{const k=e.target.dataset.c;cols=e.target.checked?[...new Set([...cols,k])]:cols.filter(x=>x!==k);await db.set('cols',cols);drawCols()};
-$('sl').onclick=async e=>{const b=e.target.closest('button[data-s]');if(!b||!confirm('删除这段声音？'))return;sounds.splice(+b.dataset.s,1);await db.set('sounds',sounds);drawCols()};
+$('sl').onclick=async e=>{const b=e.target.closest('button[data-s]');if(!b||!confirm('删除这段声音？'))return;gone('sounds',sounds[+b.dataset.s].id);sounds.splice(+b.dataset.s,1);await db.set('sounds',sounds);drawCols()};
 let mr=null,chunks=[],blob=null,t0=0,tm=null,splace=null;
 $('ms').onclick=()=>{$('menu').classList.remove('on');blob=null;splace=null;$('stitle').value='';$('splace').value='';$('sprev').hidden=true;$('stime').textContent='最长 3 分钟';$('so').classList.add('on')};
 $('splace').oninput=()=>{splace=null;sugg($('splace'),$('ssug'),i=>{splace=i;$('splace').value=P[i][0];$('ssug').innerHTML=''})};
@@ -262,7 +296,7 @@ if(Cloud.on&&(LQ!==null||Cloud.user()||location.hash.includes('access_token'))){
   const st=()=>{const u=Cloud.user();$('cst').textContent=u?`已登录：${u.email}`:'没登录：内容只在这台设备上';$('mylink').hidden=!(u&&prof.handle);$('mylink').href='mine.html?u='+encodeURIComponent(prof.handle||'');$('mylink').textContent='我的公开页面'};st();
   const run=async(f,msg)=>{try{$('cst').textContent='……';await f();st();if(msg)$('cst').textContent=msg}catch(e){$('cst').textContent='出错了：'+e.message}};
   $('bcode').onclick=()=>run(()=>Cloud.sendCode($('em').value.trim(),LQ==='new'),'登录链接已发到邮箱，在这台设备上点开它');
-  const land=async href=>{try{if(await Cloud.fromLink(href)){history.replaceState(null,'',location.pathname);st();$('cst').textContent='登录好了：'+Cloud.user().email;$('acct').scrollIntoView()}}catch(e){$('cst').textContent='登录失败：'+e.message}};
+  const land=async href=>{try{if(await Cloud.fromLink(href)){history.replaceState(null,'',location.pathname);st();$('cst').textContent='登录好了：'+Cloud.user().email;$('acct').scrollIntoView();try{const n=await pullOnce((i,k)=>$('cst').textContent=`正在取回照片 ${i} / ${k}`);$('cst').textContent='登录好了'+(n?`，从网上取回了 ${n} 样东西`:'');await afterPull()}catch(e){}}}catch(e){$('cst').textContent='登录失败：'+e.message}};
   if(location.hash.includes('access_token'))land(location.href);
   const capApp=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(capApp)capApp.addListener('appUrlOpen',e=>land(e.url));
   $('bsync').onclick=()=>run(()=>Cloud.push((i,n)=>$('cst').textContent=`正在上传 ${i} / ${n}`),'同步好了');
@@ -289,7 +323,21 @@ async function ownerExtras(){if(prof.handle!==OWNER)return;document.querySelecto
   const fk=Object.keys(fresh).join(',');if(fk!==window._fk){window._fk=fk;window._fresh=fresh;_draw()}}
 $('il').onchange=async e=>{const n=e.target.dataset.idea;if(!n)return;let ideas=(await db.get('ideas'))||[];ideas=e.target.checked?[...new Set([...ideas,n])]:ideas.filter(x=>x!==n);await db.set('ideas',ideas);autoSync()};
 const _draw=draw;draw=function(){_draw();ownerExtras()};
-load()})();
+// 新建地点：名字自己起，位置挂到附近的一个城市上（地图要坐标），可选年.月
+let ncity=null;
+function openNew(){ncity=null;$('nn').value='';$('nq').value='';$('nsug').innerHTML='';$('nmsg').textContent='';$('ny').value='';$('no').classList.add('on');$('nn').focus()}
+$('nx').onclick=()=>$('no').classList.remove('on');
+$('nq').oninput=()=>{ncity=null;sugg($('nq'),$('nsug'),i=>{ncity=i;$('nq').value=P[i][0]+(P[i][6]?', '+P[i][6]:'');$('nsug').innerHTML=''})};
+$('nok').onclick=async()=>{if(ncity==null){$('nmsg').textContent='先在“在哪附近”里选一个城市';return}
+  const c=P[ncity],n=$('nn').value.trim()||c[0],[y,m]=($('ny').value||'').split('-');
+  const i=await Mine.addPlace({id:'m'+Date.now().toString(36),n,e:n===c[0]?c[1]:n,zh:n===c[0]?c[2]:'',lon:c[3],lat:c[4],iso:c[5],country:c[6],y:y?`${y}.${+m}`:''});
+  $('no').classList.remove('on');await load();go('k'+i);autoSync()};
+let _pull=null;const pullOnce=onp=>_pull||(_pull=Cloud.pull(onp).finally(()=>setTimeout(()=>_pull=null,0)));
+async function afterPull(){Object.assign(prof,(await db.get('profile'))||{});for(const [id,k] of [['pn','name'],['pt','title'],['pl','line'],['pa','about'],['ph2','handle']])$(id).value=prof[k]||'';
+  cols=(await db.get('cols'))||cols;sounds=(await db.get('sounds'))||sounds;drawCols();await load();await loadMain()}
+load().then(async()=>{await loadMain();
+  // 登录了就先把别的设备传上去的东西拉回来
+  if(window.Cloud&&Cloud.on&&Cloud.user()){try{$('prog').textContent='正在从网上取回你的内容……';const n=await pullOnce((i,k)=>$('prog').textContent=`正在取回照片 ${i} / ${k}`);$('prog').textContent=n?`从网上取回了 ${n} 样东西`:'';await afterPull()}catch(e){$('prog').textContent='没能从网上取回：'+e.message}}})})();
 </script>
 </body>
 </html>
