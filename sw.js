@@ -1,7 +1,7 @@
 // 当我在路上时 · offline cache
 // shell: network first (so updates show), falls back to cache offline
 // fonts/lib/map data: cache first; resized photos (images/s, m, l): cache first, capped
-const V='v2',SHELL='shell-'+V,STATIC='static-'+V,IMG='img-'+V,MAXIMG=600;
+const V='v3',SHELL='shell-'+V,STATIC='static-'+V,IMG='img-'+V,MAXIMG=600;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(['./','index.html','manifest.webmanifest'])).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>!k.endsWith(V)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 const trim=async()=>{const c=await caches.open(IMG),ks=await c.keys();for(let i=0;i<ks.length-MAXIMG;i++)await c.delete(ks[i])};
