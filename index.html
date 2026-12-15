@@ -83,7 +83,7 @@ section{margin-bottom:18vh}
 #side .ln{margin:0 0 28px;padding:0;list-style:none}
 #side .ln li{padding:10px 0;border-bottom:1px solid var(--line);line-height:1.8}
 #side .sub{color:var(--grey);font-size:13px;margin:6px 0 8px;grid-column:1/-1}
-#side .sub.yr{color:#111;margin-top:18px}.pg .sub.yr{color:#111;margin-top:40px}
+#side .sub.yr{color:#111;margin-top:18px}.pg .sub.yr{color:#111;margin-top:20px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3.6vw 4vw;align-items:start}
 .ph{display:block;width:100%}
 .ph:hover{text-decoration:none}
@@ -126,9 +126,11 @@ body.m main,body.m footer{display:none}
 #side .ttl:hover span:first-child{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 #side .ttl:hover .ar{transform:translateX(5px)}
 .pg h1{font:inherit;margin:0}
-.pg .m{color:var(--grey);margin:0 0 48px}
-.pg .lab{margin-top:40px}
-.pg .sub{color:var(--grey);margin:24px 0 12px}
+.pg .m{color:var(--grey);margin:0 0 24px}
+.pg .grid{gap:1.8vw 2vw;align-items:end}
+.pg .ph .im{aspect-ratio:var(--r,4/5)!important;object-position:50% 50%}
+.pg .lab{margin-top:20px}
+.pg .sub{color:var(--grey);margin:12px 0 0}
 .dot text{font-size:12px;fill:#111;paint-order:stroke;stroke:#fff;stroke-width:4px;opacity:0;transition:opacity .3s;pointer-events:none}
 .dot:hover text,.dot.on text,#map.near .dot text{opacity:1}
 .dot:hover text,.dot.on text{visibility:visible!important}
@@ -429,11 +431,11 @@ $('sx').addEventListener('click',()=>M&&M.near());
 $('back').addEventListener('click',()=>M&&M.home());
 function gallery(id){const h=here(id),l=L[id];galId=id;fromGal=false;
   let lastS=null;
-  const hd=heads(h.p,' style="grid-column:1/-1"');const ph=h.p.map((o,k)=>{return hd[k]+`<button class="ph" data-gp="${o.i}"><img class="im" ${ss(o.x.src,'(max-width:800px) 46vw, 30vw')} alt="${cap(o.x)}" loading="lazy">${note(o.x)?`<span class="cap">${note(o.x)}</span>`:''}</button>`}).join('');
-  openOv(`<div class="pg" style="max-width:1240px;margin:6vh auto 16vh"><h1>${nm(l)}</h1><p class="m">${yrs(h)}</p>`
+  const hd=heads(h.p,' style="grid-column:1/-1"');const ph=h.p.map((o,k)=>{return hd[k]+`<button class="ph" data-gp="${o.i}"><img class="im" ${ss(o.x.src,'(max-width:800px) 46vw, 30vw',o.x.r?'--r:'+o.x.r:'')} alt="${cap(o.x)}" loading="lazy">${note(o.x)?`<span class="cap">${note(o.x)}</span>`:''}</button>`}).join('');
+  openOv(`<div class="pg" style="max-width:1240px;margin:3vh auto 16vh"><h1>${nm(l)}</h1><p class="m">${yrs(h)}</p>`
    +(h.w.length?`<p class="lab g">${tr('w')}</p><ul class="idx">${h.w.map(o=>`<li><button data-gw="${o.i}"><span class="y">${o.x.y}</span><span class="tt">${wt(o.x)}</span><span class="pl">${wp(o.x)}</span></button></li>`).join('')}</ul>`:'')
    +(h.q.length?`<p class="lab g">${tr('q')}</p><ul class="lines">${h.q.map(x=>`<li><span class="y">${x.y}</span><span class="q">${x.t}</span><span class="pl"></span></li>`).join('')}</ul>`:'')
-   +(h.p.length?`<div class="grid" style="margin-top:${h.w.length||h.q.length?64:40}px">${ph}</div>`:'')+`</div>`,false);}
+   +(h.p.length?`<div class="grid" style="margin-top:${h.w.length||h.q.length?32:20}px">${ph}</div>`:'')+`</div>`,false);}
 $('ovB').addEventListener('click',e=>{if(!galId)return;const b=e.target.closest('button');if(!b)return;
   if(b.dataset.gp){shown=here(galId).p.map(o=>o.i);fromGal=true;photo(shown.indexOf(+b.dataset.gp))}
   else if(b.dataset.gw){fromGal=true;text(words[+b.dataset.gw])}});
