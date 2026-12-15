@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff">
 <style>
+i.rv{position:absolute;display:block;pointer-events:none;transition:opacity .7s ease;z-index:1}@media(prefers-reduced-motion:reduce){i.rv{transition-duration:.2s}}
 /* VOICE hushed, the site steps back so her work speaks
    IDEA a European artist's portfolio site: name, index, images, nothing else
    PICTURE her photographs in a plain grid
@@ -202,8 +203,9 @@ const cats=[['all','全部'],['art','创作'],['day','日常']].filter(([f])=>f=
 $('filt').insertAdjacentHTML('beforeend',cats.length>2?cats.map(([f,l],k)=>`<button data-f="${f}" aria-pressed="${k===0}">${l}</button>`).join(''):'');
 let shown=[],gshown=[],cur=0;
 const vs=(x,d)=>window.UIMG&&UIMG[x]?(UIMG[x][d]||x):/^(.*\/)?images\/[^/]+\.jpg$/.test(x)?x.replace(/images\/([^/]+)\.jpg$/,`images/${d}/$1.webp`):x;
+window.rv=img=>{const c=img.style.backgroundColor;img.style.background='none';if(!c||!img.offsetParent)return;const o=document.createElement('i');o.className='rv';o.style.cssText=`left:${img.offsetLeft}px;top:${img.offsetTop}px;width:${img.offsetWidth}px;height:${img.offsetHeight}px;background:${c}`;img.insertAdjacentElement('afterend',o);requestAnimationFrame(()=>requestAnimationFrame(()=>{o.style.opacity=0}));setTimeout(()=>o.remove(),900)};
 const COL={};D.photos.forEach(p=>{if(p.c)COL[p.src]=p.c});
-const ss=(x,sz,st='')=>{const xs=!(window.UIMG&&UIMG[x]),c=COL[x];return `src="${vs(x,'s')}" srcset="${xs?vs(x,'xs')+' 320w, ':''}${vs(x,'s')} 640w, ${vs(x,'m')} 1280w" sizes="${sz}" decoding="async" style="${c?'background:'+c+';':''}${st}" onload="this.style.background='none';this.classList.add('in')" onerror="${fb(x)}"`};
+const ss=(x,sz,st='')=>{const xs=!(window.UIMG&&UIMG[x]),c=COL[x];return `src="${vs(x,'s')}" srcset="${xs?vs(x,'xs')+' 320w, ':''}${vs(x,'s')} 640w, ${vs(x,'m')} 1280w" sizes="${sz}" decoding="async" style="${c?'background:'+c+';':''}${st}" onload="rv(this)" onerror="${fb(x)}"`};
 const lib=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=no;document.head.appendChild(e)});let LIBS=null;const libs=()=>LIBS||(LIBS=Promise.all(['lib/d3.min.js','lib/topojson-client.min.js'].map(lib)));
 const fb=x=>{const l=vs(x,'l');return `this.onerror=function(){this.onerror=function(){this.onerror=null;(this.closest('button')||this).style.display='none'};if(location.host!=='ranchencr.github.io')this.src='https://ranchencr.github.io/${l}';else this.onerror()};this.removeAttribute('srcset');this.src='${l}'`};
 const pre=u=>{const i=new Image();i.decoding='async';i.src=u};const warm=n=>{for(const d of[-1,1]){const y=photos[shown[(n+d+shown.length)%shown.length]];if(y){pre(vs(y.src,'m'));pre(vs(y.src,'l'))}}};
